@@ -67,6 +67,37 @@ All tokens are CSS variables in `globals.css`, mapped to Tailwind utilities via 
 
 Dark mode is controlled via `@media (prefers-color-scheme: dark)`. Use design tokens — avoid hardcoded hex values.
 
+## Git Commits
+
+Always use **Conventional Commits** pattern: `<type>(<scope>): <description>`
+
+| Type       | When to use                                            |
+| ---------- | ------------------------------------------------------ |
+| `feat`     | New feature for the user                               |
+| `fix`      | Bug fix                                                |
+| `docs`     | Documentation changes only                             |
+| `style`    | Formatting, missing semicolons, etc. (no logic change) |
+| `refactor` | Code restructuring without feature/fix                 |
+| `chore`    | Build process, tooling, dependencies, config           |
+| `test`     | Adding or updating tests                               |
+| `perf`     | Performance improvements                               |
+
+Examples:
+
+```
+feat(leaderboard): add pagination to shame ranking
+fix(score-ring): correct arc calculation for score 0
+docs(agents): add conventional commits pattern to project guidelines
+docs: add project description to README
+chore: initial project setup
+refactor(ui): migrate button variants to record map
+```
+
+- Scope is optional but recommended for component/area changes
+- Use scope `agents` when updating any `AGENTS.md` file (root or subfolder)
+- Description in lowercase, imperative mood, no period at end
+- Body (optional): bullet list of what changed, one blank line after subject
+
 ## MCP Tools
 
 - Use **MCP Pencil** (`mcp_pencil_*`) when creating/updating UI components — always extract tokens from the `.pen` design file
