@@ -1,3 +1,4 @@
+import { CodeEditorDemo } from "@/app/components/code-editor-demo"
 import {
   Accordion,
   AccordionContent,
@@ -540,6 +541,14 @@ export default function ComponentsPage() {
             <ScoreRing score={8.2} />
             <ScoreRing score={10} />
           </div>
+        </section>
+
+        {/* Code Editor */}
+        <section className="mb-12">
+          <h2 className="text-xl font-semibold mb-6 border-b border-border pb-2">
+            Code Editor
+          </h2>
+          <CodeEditorDemo />
         </section>
 
         {/* Code Block */}
