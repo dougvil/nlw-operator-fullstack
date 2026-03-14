@@ -5,6 +5,7 @@ import {
   IBM_Plex_Mono,
   JetBrains_Mono,
 } from "next/font/google"
+import { TRPCReactProvider } from "@/trpc/client"
 import "./globals.css"
 
 const geistSans = Geist({
@@ -44,7 +45,7 @@ export default function RootLayout({
       <body
         className={`${geistSans.variable} ${geistMono.variable} ${jetbrainsMono.variable} ${ibmPlexMono.variable} antialiased`}
       >
-        {children}
+        <TRPCReactProvider>{children}</TRPCReactProvider>
       </body>
     </html>
   )
