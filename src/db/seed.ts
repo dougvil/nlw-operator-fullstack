@@ -1,19 +1,19 @@
-import { faker } from "@faker-js/faker";
-import * as dotenv from "dotenv";
-import { drizzle } from "drizzle-orm/postgres-js";
-import postgres from "postgres";
-import * as schema from "./schema";
+import { faker } from "@faker-js/faker"
+import * as dotenv from "dotenv"
+import { drizzle } from "drizzle-orm/postgres-js"
+import postgres from "postgres"
+import * as schema from "./schema"
 
-dotenv.config({ path: ".env.local" });
+dotenv.config({ path: ".env.local" })
 
-const client = postgres(process.env.DATABASE_URL!);
-const db = drizzle(client, { schema });
+const client = postgres(process.env.DATABASE_URL!)
+const db = drizzle(client, { schema })
 
 // ─── Static fixtures ────────────────────────────────────────────────────────
 
-const LANGUAGES = schema.languageEnum.enumValues;
-const VERDICTS = schema.verdictEnum.enumValues;
-const SEVERITIES = schema.issueSeverityEnum.enumValues;
+const LANGUAGES = schema.languageEnum.enumValues
+const VERDICTS = schema.verdictEnum.enumValues
+const SEVERITIES = schema.issueSeverityEnum.enumValues
 
 /** Roast phrases indexed by verdict severity */
 const ROAST_PHRASES: Record<string, string[]> = {
@@ -67,7 +67,7 @@ const ROAST_PHRASES: Record<string, string[]> = {
     "10/10 would merge without a comment.",
     "i'd frame this and put it on a wall.",
   ],
-};
+}
 
 const ISSUE_TEMPLATES = [
   {
@@ -154,7 +154,7 @@ const ISSUE_TEMPLATES = [
     description:
       "using const and avoiding mutation makes the data flow much easier to trace.",
   },
-];
+]
 
 const CODE_SNIPPETS: Record<string, string[]> = {
   javascript: [
@@ -213,17 +213,17 @@ const CODE_SNIPPETS: Record<string, string[]> = {
     `// TODO: fix this later\n// TODO: also fix that\n// TODO: and this too`,
     `// i have no idea why this works but don't touch it`,
   ],
-};
+}
 
 // ─── Helpers ────────────────────────────────────────────────────────────────
 
 function pickRandom<T>(arr: T[]): T {
-  return arr[Math.floor(Math.random() * arr.length)];
+  return arr[Math.floor(Math.random() * arr.length)]
 }
 
 function pickRandomN<T>(arr: T[], n: number): T[] {
-  const shuffled = [...arr].sort(() => Math.random() - 0.5);
-  return shuffled.slice(0, n);
+  const shuffled = [...arr].sort(() => Math.random() - 0.5)
+  return shuffled.slice(0, n)
 }
 
 /** Score range per verdict */
@@ -234,14 +234,14 @@ function scoreForVerdict(verdict: string): string {
     needs_improvement: [5.0, 6.9],
     acceptable: [7.0, 8.4],
     clean_code: [8.5, 10.0],
-  };
-  const [min, max] = ranges[verdict];
-  return (Math.random() * (max - min) + min).toFixed(2);
+  }
+  const [min, max] = ranges[verdict]
+  return (Math.random() * (max - min) + min).toFixed(2)
 }
 
 function codeSnippetFor(language: string): string {
-  const snippets = CODE_SNIPPETS[language] ?? CODE_SNIPPETS.other;
-  return pickRandom(snippets);
+  const snippets = CODE_SNIPPETS[language] ?? CODE_SNIPPETS.other
+  return pickRandom(snippets)
 }
 
 function issueCountForVerdict(verdict: string): number {
@@ -251,30 +251,30 @@ function issueCountForVerdict(verdict: string): number {
     needs_improvement: [2, 3],
     acceptable: [1, 2],
     clean_code: [1, 2],
-  };
-  const [min, max] = counts[verdict];
-  return faker.number.int({ min, max });
+  }
+  const [min, max] = counts[verdict]
+  return faker.number.int({ min, max })
 }
 
 // ─── Seed ───────────────────────────────────────────────────────────────────
 
 async function seed() {
-  console.log("🌱 clearing existing seed data…");
-  await db.delete(schema.diffs);
-  await db.delete(schema.issues);
-  await db.delete(schema.submissions);
+  console.log("🌱 clearing existing seed data…")
+  await db.delete(schema.diffs)
+  await db.delete(schema.issues)
+  await db.delete(schema.submissions)
 
-  console.log("🌱 seeding 100 roasts…");
+  console.log("🌱 seeding 100 roasts…")
 
   for (let i = 0; i < 100; i++) {
-    const verdict = pickRandom(VERDICTS);
-    const language = pickRandom(LANGUAGES);
-    const code = codeSnippetFor(language);
-    const score = scoreForVerdict(verdict);
-    const roastPhrase = pickRandom(ROAST_PHRASES[verdict]);
-    const lineCount = code.split("\n").length;
-    const roastMode = faker.datatype.boolean({ probability: 0.4 });
-    const createdAt = faker.date.recent({ days: 90 });
+    const verdict = pickRandom(VERDICTS)
+    const language = pickRandom(LANGUAGES)
+    const code = codeSnippetFor(language)
+    const score = scoreForVerdict(verdict)
+    const roastPhrase = pickRandom(ROAST_PHRASES[verdict])
+    const lineCount = code.split("\n").length
+    const roastMode = faker.datatype.boolean({ probability: 0.4 })
+    const createdAt = faker.date.recent({ days: 90 })
 
     // ── submission ──
     const [submission] = await db
@@ -289,11 +289,11 @@ async function seed() {
         roast_text: roastPhrase,
         created_at: createdAt,
       })
-      .returning({ id: schema.submissions.id });
+      .returning({ id: schema.submissions.id })
 
     // ── issues ──
-    const issueCount = issueCountForVerdict(verdict);
-    const selectedIssues = pickRandomN(ISSUE_TEMPLATES, issueCount);
+    const issueCount = issueCountForVerdict(verdict)
+    const selectedIssues = pickRandomN(ISSUE_TEMPLATES, issueCount)
 
     await db.insert(schema.issues).values(
       selectedIssues.map((issue, idx) => ({
@@ -303,30 +303,30 @@ async function seed() {
         description: issue.description,
         display_order: idx + 1,
       })),
-    );
+    )
 
     // ── diff ──
     const improvedCode = code
       .replace(/var /g, "const ")
       .replace(/eval\(/g, "// eval( -- removed for safety\n// ")
-      .replace(/console\.log/g, "logger.debug");
+      .replace(/console\.log/g, "logger.debug")
 
     await db.insert(schema.diffs).values({
       submission_id: submission.id,
       original_code: code,
       improved_code: improvedCode,
-    });
+    })
 
     if ((i + 1) % 10 === 0) {
-      console.log(`  ✓ ${i + 1}/100`);
+      console.log(`  ✓ ${i + 1}/100`)
     }
   }
 
-  console.log("✅ seed complete");
-  process.exit(0);
+  console.log("✅ seed complete")
+  process.exit(0)
 }
 
 seed().catch((err) => {
-  console.error("❌ seed failed:", err);
-  process.exit(1);
-});
+  console.error("❌ seed failed:", err)
+  process.exit(1)
+})

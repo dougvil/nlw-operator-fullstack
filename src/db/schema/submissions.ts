@@ -7,7 +7,7 @@ import {
   text,
   timestamp,
   uuid,
-} from "drizzle-orm/pg-core";
+} from "drizzle-orm/pg-core"
 
 export const languageEnum = pgEnum("language", [
   "javascript",
@@ -22,7 +22,7 @@ export const languageEnum = pgEnum("language", [
   "json",
   "bash",
   "other",
-]);
+])
 
 export const verdictEnum = pgEnum("verdict", [
   "catastrophic",
@@ -30,7 +30,7 @@ export const verdictEnum = pgEnum("verdict", [
   "needs_improvement",
   "acceptable",
   "clean_code",
-]);
+])
 
 export const submissions = pgTable("submissions", {
   id: uuid("id").defaultRandom().primaryKey(),
@@ -42,7 +42,7 @@ export const submissions = pgTable("submissions", {
   verdict: verdictEnum("verdict").notNull(),
   roast_text: text("roast_text").notNull(),
   created_at: timestamp("created_at").defaultNow().notNull(),
-});
+})
 
-export type Submission = typeof submissions.$inferSelect;
-export type NewSubmission = typeof submissions.$inferInsert;
+export type Submission = typeof submissions.$inferSelect
+export type NewSubmission = typeof submissions.$inferInsert

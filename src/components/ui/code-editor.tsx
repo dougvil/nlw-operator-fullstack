@@ -1,4 +1,4 @@
-"use client";
+"use client"
 
 import {
   type Ref,
@@ -6,38 +6,38 @@ import {
   useImperativeHandle,
   useRef,
   useState,
-} from "react";
-import type { BundledLanguage, Highlighter } from "shiki";
-import { twMerge } from "tailwind-merge";
+} from "react"
+import type { BundledLanguage, Highlighter } from "shiki"
+import { twMerge } from "tailwind-merge"
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@/components/ui/select";
-import { detectLanguage } from "@/lib/code-editor/detect-language";
-import { getHighlighter } from "@/lib/code-editor/highlighter";
+} from "@/components/ui/select"
+import { detectLanguage } from "@/lib/code-editor/detect-language"
+import { getHighlighter } from "@/lib/code-editor/highlighter"
 import {
   AUTO_DETECT_VALUE,
   type CodeLanguage,
   LANGUAGES,
-} from "@/lib/code-editor/languages";
+} from "@/lib/code-editor/languages"
 
 export interface CodeEditorProps {
-  ref?: Ref<HTMLTextAreaElement>;
-  value?: string;
-  onChange?: (value: string) => void;
+  ref?: Ref<HTMLTextAreaElement>
+  value?: string
+  onChange?: (value: string) => void
   /** "auto" triggers automatic detection; any other value is a fixed override */
-  language?: string;
-  onLanguageChange?: (lang: string) => void;
-  placeholder?: string;
-  className?: string;
-  maxLength?: number;
+  language?: string
+  onLanguageChange?: (lang: string) => void
+  placeholder?: string
+  className?: string
+  maxLength?: number
 }
 
-const EDITOR_FONT = "font-jetbrains text-[13px] leading-5 tracking-normal";
-const EDITOR_PADDING = "p-4";
+const EDITOR_FONT = "font-jetbrains text-[13px] leading-5 tracking-normal"
+const EDITOR_PADDING = "p-4"
 
 function CodeEditor({
   ref,
@@ -49,79 +49,79 @@ function CodeEditor({
   className,
   maxLength,
 }: CodeEditorProps) {
-  const lineNumbersRef = useRef<HTMLDivElement>(null);
-  const preRef = useRef<HTMLDivElement>(null);
-  const internalRef = useRef<HTMLTextAreaElement>(null);
+  const lineNumbersRef = useRef<HTMLDivElement>(null)
+  const preRef = useRef<HTMLDivElement>(null)
+  const internalRef = useRef<HTMLTextAreaElement>(null)
   // biome-ignore lint/style/noNonNullAssertion: ref is attached during commit phase, before factory runs
-  useImperativeHandle(ref, () => internalRef.current!);
+  useImperativeHandle(ref, () => internalRef.current!)
 
-  const [highlighter, setHighlighter] = useState<Highlighter | null>(null);
-  const [highlighted, setHighlighted] = useState("");
+  const [highlighter, setHighlighter] = useState<Highlighter | null>(null)
+  const [highlighted, setHighlighted] = useState("")
   // activeLang is the resolved lang (after auto-detection or manual selection)
-  const [activeLang, setActiveLang] = useState<BundledLanguage>("javascript");
+  const [activeLang, setActiveLang] = useState<BundledLanguage>("javascript")
   // selectedValue is what the <Select> shows ("auto" or a concrete lang id)
-  const [selectedValue, setSelectedValue] = useState(language);
+  const [selectedValue, setSelectedValue] = useState(language)
 
   // Init Shiki highlighter once
   useEffect(() => {
-    getHighlighter().then(setHighlighter);
-  }, []);
+    getHighlighter().then(setHighlighter)
+  }, [])
 
   // Sync selectedValue when the language prop changes externally
   useEffect(() => {
-    setSelectedValue(language);
-  }, [language]);
+    setSelectedValue(language)
+  }, [language])
 
   // Re-highlight whenever content, active language, or highlighter changes
   useEffect(() => {
     if (!highlighter || !value) {
-      setHighlighted("");
-      return;
+      setHighlighted("")
+      return
     }
     const html = highlighter.codeToHtml(value, {
       lang: activeLang,
       theme: "vesper",
-    });
-    setHighlighted(html);
-  }, [highlighter, value, activeLang]);
+    })
+    setHighlighted(html)
+  }, [highlighter, value, activeLang])
 
   // Auto-detect language when selectedValue is "auto"
   useEffect(() => {
-    if (selectedValue !== AUTO_DETECT_VALUE) return;
+    if (selectedValue !== AUTO_DETECT_VALUE) return
     detectLanguage(value, (detected) => {
-      setActiveLang(detected);
-    });
-  }, [value, selectedValue]);
+      setActiveLang(detected)
+    })
+  }, [value, selectedValue])
 
   // When user picks a concrete language, apply it immediately
   const handleLanguageChange = (val: string) => {
-    setSelectedValue(val);
-    onLanguageChange?.(val);
+    setSelectedValue(val)
+    onLanguageChange?.(val)
     if (val === AUTO_DETECT_VALUE) {
-      detectLanguage(value, setActiveLang, 0);
+      detectLanguage(value, setActiveLang, 0)
     } else {
-      setActiveLang(val as BundledLanguage);
+      setActiveLang(val as BundledLanguage)
     }
-  };
+  }
 
   const handleScroll = (e: React.UIEvent<HTMLTextAreaElement>) => {
     if (lineNumbersRef.current) {
-      lineNumbersRef.current.scrollTop = e.currentTarget.scrollTop;
+      lineNumbersRef.current.scrollTop = e.currentTarget.scrollTop
     }
     if (preRef.current) {
-      preRef.current.scrollTop = e.currentTarget.scrollTop;
-      preRef.current.scrollLeft = e.currentTarget.scrollLeft;
+      preRef.current.scrollTop = e.currentTarget.scrollTop
+      preRef.current.scrollLeft = e.currentTarget.scrollLeft
     }
-  };
+  }
 
-  const lineCount = Math.max(value.split("\n").length, 16);
-  const isOverLimit = maxLength != null && value.length > maxLength;
+  const lineCount = Math.max(value.split("\n").length, 16)
+  const isOverLimit = maxLength != null && value.length > maxLength
 
   // Label shown next to the dots when auto-detecting
   const displayLang: CodeLanguage | undefined =
     selectedValue === AUTO_DETECT_VALUE
       ? LANGUAGES.find((l) => l.id === activeLang)
-      : LANGUAGES.find((l) => l.id === selectedValue);
+      : LANGUAGES.find((l) => l.id === selectedValue)
 
   return (
     <div
@@ -231,7 +231,7 @@ function CodeEditor({
         </div>
       )}
     </div>
-  );
+  )
 }
 
-export { CodeEditor };
+export { CodeEditor }

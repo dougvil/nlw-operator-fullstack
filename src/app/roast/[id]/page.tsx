@@ -1,13 +1,13 @@
-import type { Metadata } from "next";
-import { CodeBlock } from "@/components/ui/code-block";
-import { DiffBlock, DiffLine } from "@/components/ui/diff-line";
-import { Navbar } from "@/components/ui/navbar";
-import { ScoreRing } from "@/components/ui/score-ring";
+import type { Metadata } from "next"
+import { CodeBlock } from "@/components/ui/code-block"
+import { DiffBlock, DiffLine } from "@/components/ui/diff-line"
+import { Navbar } from "@/components/ui/navbar"
+import { ScoreRing } from "@/components/ui/score-ring"
 
 export const metadata: Metadata = {
   title: "roast results | devroast",
   description: "Your code has been roasted.",
-};
+}
 
 const STATIC_CODE = `var items = [1, 2, 3, 4, 5]
 var total = 0
@@ -16,9 +16,9 @@ for (var i = 0; i < items.length; i++) {
   total = total + items[i]
 }
 
-console.log(total)`;
+console.log(total)`
 
-type Severity = "critical" | "warning" | "good";
+type Severity = "critical" | "warning" | "good"
 
 const ISSUES: { severity: Severity; title: string; description: string }[] = [
   {
@@ -45,26 +45,26 @@ const ISSUES: { severity: Severity; title: string; description: string }[] = [
     description:
       "the function does one thing well — calculates a total. no side effects, no mixed concerns, no hidden complexity.",
   },
-];
+]
 
 const SEVERITY_STYLES: Record<Severity, string> = {
   critical: "text-accent-red",
   warning: "text-accent-amber",
   good: "text-accent-green",
-};
+}
 
 const SEVERITY_DOT_STYLES: Record<Severity, string> = {
   critical: "bg-accent-red",
   warning: "bg-accent-amber",
   good: "bg-accent-green",
-};
+}
 
 export default async function RoastResultsPage({
   params,
 }: {
-  params: Promise<{ id: string }>;
+  params: Promise<{ id: string }>
 }) {
-  await params;
+  await params
 
   return (
     <div className="min-h-screen bg-bg-page text-foreground">
@@ -194,5 +194,5 @@ export default async function RoastResultsPage({
         </div>
       </main>
     </div>
-  );
+  )
 }
