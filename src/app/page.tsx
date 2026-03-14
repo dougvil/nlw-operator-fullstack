@@ -1,12 +1,12 @@
-"use client"
+"use client";
 
-import Link from "next/link"
-import { useState } from "react"
-import { Button } from "@/components/ui/button"
-import { CodeEditor } from "@/components/ui/code-editor"
-import { LeaderboardRow } from "@/components/ui/leaderboard-row"
-import { Navbar } from "@/components/ui/navbar"
-import { Switch } from "@/components/ui/switch"
+import Link from "next/link";
+import { useState } from "react";
+import { Button } from "@/components/ui/button";
+import { CodeEditor } from "@/components/ui/code-editor";
+import { LeaderboardRow } from "@/components/ui/leaderboard-row";
+import { Navbar } from "@/components/ui/navbar";
+import { Switch } from "@/components/ui/switch";
 
 const LEADERBOARD_PREVIEW = [
   {
@@ -27,11 +27,14 @@ const LEADERBOARD_PREVIEW = [
     codePreview: "-> FIXME: not authentication",
     language: "rust",
   },
-]
+];
+
+const MAX_CODE_LENGTH = 5000;
 
 export default function Home() {
-  const [code, setCode] = useState("")
-  const [roastMode, setRoastMode] = useState(true)
+  const [code, setCode] = useState("");
+  const [roastMode, setRoastMode] = useState(true);
+  const isOverLimit = code.length > MAX_CODE_LENGTH;
 
   return (
     <div className="min-h-screen bg-bg-page text-foreground">
@@ -56,6 +59,7 @@ export default function Home() {
           value={code}
           onChange={setCode}
           placeholder={"// paste your code here..."}
+          maxLength={MAX_CODE_LENGTH}
         />
 
         {/* Actions bar */}
@@ -76,7 +80,7 @@ export default function Home() {
               // maximum sarcasm enabled
             </span>
           </div>
-          <Button variant="accent" size="default">
+          <Button variant="accent" size="default" disabled={isOverLimit}>
             $ roast_my_code
           </Button>
         </div>
@@ -152,5 +156,5 @@ export default function Home() {
         </section>
       </main>
     </div>
-  )
+  );
 }

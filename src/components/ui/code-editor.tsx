@@ -33,6 +33,7 @@ export interface CodeEditorProps {
   onLanguageChange?: (lang: string) => void;
   placeholder?: string;
   className?: string;
+  maxLength?: number;
 }
 
 const EDITOR_FONT = "font-jetbrains text-[13px] leading-5 tracking-normal";
@@ -46,6 +47,7 @@ function CodeEditor({
   onLanguageChange,
   placeholder = "// paste your code here...",
   className,
+  maxLength,
 }: CodeEditorProps) {
   const lineNumbersRef = useRef<HTMLDivElement>(null);
   const preRef = useRef<HTMLDivElement>(null);
@@ -113,6 +115,7 @@ function CodeEditor({
   };
 
   const lineCount = Math.max(value.split("\n").length, 16);
+  const isOverLimit = maxLength != null && value.length > maxLength;
 
   // Label shown next to the dots when auto-detecting
   const displayLang: CodeLanguage | undefined =
@@ -184,8 +187,8 @@ function CodeEditor({
               EDITOR_PADDING,
               // Shiki sets its own bg color on <pre> — reset to transparent
               "[&>pre]:bg-transparent! [&>pre]:m-0 [&>pre]:p-0 [&>pre]:font-[inherit]! [&>pre]:text-inherit! [&>pre]:leading-[inherit]!",
-              // Shiki wraps in <code> — keep whitespace
-              "[&>pre>code]:whitespace-pre [&>pre>code]:font-[inherit]! [&>pre>code]:text-inherit! [&>pre>code]:leading-[inherit]!",
+              // Shiki wraps in <code> — block display removes baseline offset; keep whitespace & font
+              "[&>pre>code]:block! [&>pre>code]:whitespace-pre [&>pre>code]:font-[inherit]! [&>pre>code]:text-inherit! [&>pre>code]:leading-[inherit]!",
             )}
           />
           {/* Editable textarea on top — transparent text, visible cursor */}
@@ -200,7 +203,7 @@ function CodeEditor({
             autoCorrect="off"
             autoCapitalize="off"
             className={twMerge(
-              "relative z-10 w-full h-full bg-transparent resize-none outline-none",
+              "relative z-10 w-full h-full bg-transparent resize-none outline-none whitespace-pre overflow-x-auto",
               "text-transparent caret-accent-green placeholder:text-tertiary",
               EDITOR_FONT,
               EDITOR_PADDING,
@@ -208,6 +211,25 @@ function CodeEditor({
           />
         </div>
       </div>
+
+      {/* Character counter */}
+      {maxLength != null && (
+        <div
+          className={twMerge(
+            "flex items-center justify-between px-4 py-2 border-t border-border bg-surface font-(family-name:--font-jetbrains-mono) text-xs",
+            isOverLimit ? "text-accent-red" : "text-muted-foreground",
+          )}
+        >
+          {isOverLimit ? (
+            <span>{"// character limit exceeded"}</span>
+          ) : (
+            <span />
+          )}
+          <span>
+            {value.length}/{maxLength}
+          </span>
+        </div>
+      )}
     </div>
   );
 }
