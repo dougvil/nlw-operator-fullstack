@@ -1,17 +1,17 @@
-"use client";
+"use client"
 
-import * as SeparatorPrimitive from "@radix-ui/react-separator";
-import { type ComponentPropsWithoutRef, forwardRef } from "react";
-import { twMerge } from "tailwind-merge";
+import * as SeparatorPrimitive from "@radix-ui/react-separator"
+import type { ComponentProps } from "react"
+import { twMerge } from "tailwind-merge"
 
-const Separator = forwardRef<
-  React.ComponentRef<typeof SeparatorPrimitive.Root>,
-  ComponentPropsWithoutRef<typeof SeparatorPrimitive.Root>
->(
-  (
-    { className = "", orientation = "horizontal", decorative = true, ...props },
-    ref,
-  ) => (
+function Separator({
+  className = "",
+  orientation = "horizontal",
+  decorative = true,
+  ref,
+  ...props
+}: ComponentProps<typeof SeparatorPrimitive.Root>) {
+  return (
     <SeparatorPrimitive.Root
       ref={ref}
       decorative={decorative}
@@ -23,9 +23,7 @@ const Separator = forwardRef<
       )}
       {...props}
     />
-  ),
-);
+  )
+}
 
-Separator.displayName = "Separator";
-
-export { Separator };
+export { Separator }

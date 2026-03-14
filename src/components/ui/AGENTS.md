@@ -15,14 +15,15 @@ Os componentes são baseados no design system definido no arquivo `.pen` (Pencil
 ## Estrutura de um Componente
 
 ```tsx
-import { type HTMLAttributes, forwardRef } from "react";
+import { type ComponentProps } from "react";
 
 // 1. Tipos para variantes e tamanhos
 type ComponentVariant = "default" | "secondary" | ...;
 type ComponentSize = "default" | "lg";
 
-// 2. Interface de props estendendo atributos HTML nativos
-interface ComponentProps extends HTMLAttributes<HTMLElement> {
+// 2. Interface de props estendendo ComponentProps do elemento HTML nativo
+//    (inclui `ref` automaticamente no React 19)
+interface ComponentProps extends ComponentProps<"element"> {
   variant?: ComponentVariant;
   size?: ComponentSize;
 }
@@ -37,22 +38,42 @@ const sizeStyles: Record<ComponentSize, string> = {
   default: "...",
 };
 
-// 5. Componente com forwardRef
-const Component = forwardRef<HTMLElement, ComponentProps>(
-  ({ variant = "default", size = "default", className = "", ...props }, ref) => {
-    return (
-      <element
-        ref={ref}
-        className={`base-styles ${variantStyles[variant]} ${sizeStyles[size]} ${className}`}
-        {...props}
-      />
-    );
-  },
-);
-
-Component.displayName = "Component";
+// 5. Componente como função nomeada — ref é prop regular no React 19
+//    Não é necessário forwardRef nem displayName
+function Component({ variant = "default", size = "default", className = "", ref, ...props }: ComponentProps) {
+  return (
+    <element
+      ref={ref}
+      className={twMerge("base-styles", variantStyles[variant], sizeStyles[size], className)}
+      {...props}
+    />
+  );
+}
 
 export { Component, type ComponentProps };
+```
+
+### Para wrappers de Radix UI
+
+```tsx
+import * as PrimitivePrimitive from "@radix-ui/react-...";
+import { type ComponentProps } from "react";
+
+function Component({
+  className = "",
+  ref,
+  ...props
+}: ComponentProps<typeof PrimitivePrimitive.Root>) {
+  return (
+    <PrimitivePrimitive.Root
+      ref={ref}
+      className={twMerge("classes", className)}
+      {...props}
+    />
+  );
+}
+
+export { Component };
 ```
 
 ## Tokens de Design
@@ -71,7 +92,10 @@ Suporte a dark mode via `@media (prefers-color-scheme: dark)`.
 ## Convenções
 
 - Usar **Tailwind CSS v4** para estilização (classes utilitárias, sem CSS-in-JS).
-- Usar `forwardRef` para permitir refs externas.
+- **React 19**: usar funções nomeadas com `ref` como prop regular — **não usar `forwardRef`**.
+- Para elementos HTML nativos: `extends ComponentProps<"button">` (inclui `ref` automaticamente).
+- Para wrappers Radix UI: `ComponentProps<typeof Primitive.X>` (substitui `ComponentPropsWithoutRef` + `React.ComponentRef`).
+- **Não é necessário `displayName`** — funções nomeadas expõem `.name` automaticamente no DevTools.
 - Exportar o componente e seu tipo de props.
 - Usar `rounded-full` para `border-radius: pill` (999px).
 - Variantes e tamanhos como objetos de mapeamento (`Record<Variant, string>`).

@@ -3,19 +3,19 @@ import {
   AccordionContent,
   AccordionItem,
   AccordionTrigger,
-} from "@/components/ui/accordion";
-import { Alert } from "@/components/ui/alert";
-import { Avatar } from "@/components/ui/avatar";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+} from "@/components/ui/accordion"
+import { Alert } from "@/components/ui/alert"
+import { Avatar } from "@/components/ui/avatar"
+import { Badge } from "@/components/ui/badge"
+import { Button } from "@/components/ui/button"
 import {
   Card,
   CardActions,
   CardContent,
   CardHeader,
-} from "@/components/ui/card";
-import { Checkbox } from "@/components/ui/checkbox";
-import { CodeBlock } from "@/components/ui/code-block";
+} from "@/components/ui/card"
+import { Checkbox } from "@/components/ui/checkbox"
+import { CodeBlock } from "@/components/ui/code-block"
 import {
   Dialog,
   DialogContent,
@@ -24,31 +24,31 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from "@/components/ui/dialog";
-import { DiffBlock, DiffLine } from "@/components/ui/diff-line";
-import { IconButton } from "@/components/ui/icon-button";
-import { Input } from "@/components/ui/input";
-import { LeaderboardRow } from "@/components/ui/leaderboard-row";
-import { Navbar } from "@/components/ui/navbar";
-import { Progress } from "@/components/ui/progress";
+} from "@/components/ui/dialog"
+import { DiffBlock, DiffLine } from "@/components/ui/diff-line"
+import { IconButton } from "@/components/ui/icon-button"
+import { Input } from "@/components/ui/input"
+import { LeaderboardRow } from "@/components/ui/leaderboard-row"
+import { Navbar } from "@/components/ui/navbar"
+import { Progress } from "@/components/ui/progress"
+import { ScoreRing } from "@/components/ui/score-ring"
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@/components/ui/select";
-import { Separator } from "@/components/ui/separator";
-import { ScoreRing } from "@/components/ui/score-ring";
-import { Switch } from "@/components/ui/switch";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Textarea } from "@/components/ui/textarea";
+} from "@/components/ui/select"
+import { Separator } from "@/components/ui/separator"
+import { Switch } from "@/components/ui/switch"
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { Textarea } from "@/components/ui/textarea"
 import {
   Tooltip,
   TooltipContent,
   TooltipProvider,
   TooltipTrigger,
-} from "@/components/ui/tooltip";
+} from "@/components/ui/tooltip"
 
 function PlusIcon() {
   return (
@@ -67,7 +67,7 @@ function PlusIcon() {
         strokeLinejoin="round"
       />
     </svg>
-  );
+  )
 }
 
 function InfoIcon() {
@@ -87,7 +87,7 @@ function InfoIcon() {
         strokeLinecap="round"
       />
     </svg>
-  );
+  )
 }
 
 export default function ComponentsPage() {
@@ -608,5 +608,5 @@ export default function ComponentsPage() {
         </section>
       </div>
     </TooltipProvider>
-  );
+  )
 }

@@ -1,21 +1,29 @@
-import { type HTMLAttributes, forwardRef } from "react";
-import { twMerge } from "tailwind-merge";
+import type { ComponentProps } from "react"
+import { twMerge } from "tailwind-merge"
 
-interface LeaderboardRowProps extends HTMLAttributes<HTMLDivElement> {
-  rank: string | number;
-  score: number;
-  codePreview: string;
-  language: string;
+interface LeaderboardRowProps extends ComponentProps<"div"> {
+  rank: string | number
+  score: number
+  codePreview: string
+  language: string
 }
 
 function getScoreColor(score: number): string {
-  if (score >= 7) return "text-accent-green";
-  if (score >= 4) return "text-accent-amber";
-  return "text-accent-red";
+  if (score >= 7) return "text-accent-green"
+  if (score >= 4) return "text-accent-amber"
+  return "text-accent-red"
 }
 
-const LeaderboardRow = forwardRef<HTMLDivElement, LeaderboardRowProps>(
-  ({ rank, score, codePreview, language, className = "", ...props }, ref) => (
+function LeaderboardRow({
+  rank,
+  score,
+  codePreview,
+  language,
+  className = "",
+  ref,
+  ...props
+}: LeaderboardRowProps) {
+  return (
     <div
       ref={ref}
       className={twMerge(
@@ -49,9 +57,7 @@ const LeaderboardRow = forwardRef<HTMLDivElement, LeaderboardRowProps>(
         {language}
       </span>
     </div>
-  ),
-);
+  )
+}
 
-LeaderboardRow.displayName = "LeaderboardRow";
-
-export { LeaderboardRow, type LeaderboardRowProps };
+export { LeaderboardRow, type LeaderboardRowProps }

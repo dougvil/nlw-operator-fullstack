@@ -1,18 +1,25 @@
-import { type HTMLAttributes, forwardRef } from "react";
-import { twMerge } from "tailwind-merge";
+import type { ComponentProps } from "react"
+import { twMerge } from "tailwind-merge"
 
 interface NavLink {
-  label: string;
-  href: string;
+  label: string
+  href: string
 }
 
-interface NavbarProps extends HTMLAttributes<HTMLElement> {
-  title?: string;
-  links?: NavLink[];
+interface NavbarProps extends ComponentProps<"nav"> {
+  title?: string
+  links?: NavLink[]
 }
 
-const Navbar = forwardRef<HTMLElement, NavbarProps>(
-  ({ title = "devroast", links, className = "", children, ...props }, ref) => (
+function Navbar({
+  title = "devroast",
+  links,
+  className = "",
+  children,
+  ref,
+  ...props
+}: NavbarProps) {
+  return (
     <nav
       ref={ref}
       className={twMerge(
@@ -52,9 +59,7 @@ const Navbar = forwardRef<HTMLElement, NavbarProps>(
       {/* Slot for custom right-side content */}
       {children}
     </nav>
-  ),
-);
+  )
+}
 
-Navbar.displayName = "Navbar";
-
-export { Navbar, type NavbarProps, type NavLink };
+export { Navbar, type NavbarProps, type NavLink }

@@ -46,7 +46,7 @@ src/
 
 All components live in `src/components/ui/`. See [src/components/ui/AGENTS.md](src/components/ui/AGENTS.md) for the full component contract. Key rules:
 
-- Always use `forwardRef`
+- Use named functions with `ref` as a regular prop (React 19) — **do not use `forwardRef`**; `displayName` is not needed
 - Use `twMerge` from `tailwind-merge` for class merging — never raw template literals
 - Export named (`export { Component, type ComponentProps }`) — no default exports
 - Every new component must have examples in the showcase at `src/app/components/page.tsx`

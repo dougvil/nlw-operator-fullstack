@@ -1,11 +1,11 @@
-import { type BundledLanguage, codeToHtml } from "shiki";
-import { twMerge } from "tailwind-merge";
+import { type BundledLanguage, codeToHtml } from "shiki"
+import { twMerge } from "tailwind-merge"
 
 interface CodeBlockProps {
-  code: string;
-  lang?: BundledLanguage;
-  fileName?: string;
-  className?: string;
+  code: string
+  lang?: BundledLanguage
+  fileName?: string
+  className?: string
 }
 
 async function CodeBlock({
@@ -17,7 +17,7 @@ async function CodeBlock({
   const html = await codeToHtml(code, {
     lang,
     theme: "vesper",
-  });
+  })
 
   return (
     <div
@@ -42,9 +42,9 @@ async function CodeBlock({
         className="[&>pre]:p-4 [&>pre]:m-0 [&>pre]:overflow-x-auto [&>pre]:leading-relaxed"
       />
     </div>
-  );
+  )
 }
 
-CodeBlock.displayName = "CodeBlock";
+CodeBlock.displayName = "CodeBlock"
 
-export { CodeBlock, type CodeBlockProps };
+export { CodeBlock, type CodeBlockProps }

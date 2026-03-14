@@ -1,5 +1,5 @@
-import { type ButtonHTMLAttributes, forwardRef } from "react";
-import { twMerge } from "tailwind-merge";
+import type { ComponentProps } from "react"
+import { twMerge } from "tailwind-merge"
 
 type ButtonVariant =
   | "default"
@@ -7,12 +7,12 @@ type ButtonVariant =
   | "destructive"
   | "outline"
   | "ghost"
-  | "accent";
-type ButtonSize = "default" | "lg";
+  | "accent"
+type ButtonSize = "default" | "lg"
 
-interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
-  variant?: ButtonVariant;
-  size?: ButtonSize;
+interface ButtonProps extends ComponentProps<"button"> {
+  variant?: ButtonVariant
+  size?: ButtonSize
 }
 
 const variantStyles: Record<ButtonVariant, string> = {
@@ -24,33 +24,32 @@ const variantStyles: Record<ButtonVariant, string> = {
   ghost: "text-foreground hover:bg-secondary/50",
   accent:
     "bg-accent-green text-[#0a0a0a] hover:bg-accent-green/90 font-semibold",
-};
+}
 
 const sizeStyles: Record<ButtonSize, string> = {
   default: "h-10 px-4 py-2.5 [&_svg]:size-5",
   lg: "h-12 px-6 py-3 [&_svg]:size-6",
-};
+}
 
-const Button = forwardRef<HTMLButtonElement, ButtonProps>(
-  (
-    { variant = "default", size = "default", className = "", ...props },
-    ref,
-  ) => {
-    return (
-      <button
-        ref={ref}
-        className={twMerge(
-          "inline-flex items-center justify-center gap-1.5 rounded-full text-sm font-medium cursor-pointer transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-50",
-          variantStyles[variant],
-          sizeStyles[size],
-          className,
-        )}
-        {...props}
-      />
-    );
-  },
-);
+function Button({
+  variant = "default",
+  size = "default",
+  className = "",
+  ref,
+  ...props
+}: ButtonProps) {
+  return (
+    <button
+      ref={ref}
+      className={twMerge(
+        "inline-flex items-center justify-center gap-1.5 rounded-full text-sm font-medium cursor-pointer transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-50",
+        variantStyles[variant],
+        sizeStyles[size],
+        className,
+      )}
+      {...props}
+    />
+  )
+}
 
-Button.displayName = "Button";
-
-export { Button, type ButtonProps };
+export { Button, type ButtonProps }

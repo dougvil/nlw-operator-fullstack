@@ -1,10 +1,10 @@
-import { type HTMLAttributes, forwardRef } from "react";
-import { twMerge } from "tailwind-merge";
+import type { ComponentProps } from "react"
+import { twMerge } from "tailwind-merge"
 
-type BadgeVariant = "secondary" | "success" | "warning" | "info";
+type BadgeVariant = "secondary" | "success" | "warning" | "info"
 
-interface BadgeProps extends HTMLAttributes<HTMLSpanElement> {
-  variant?: BadgeVariant;
+interface BadgeProps extends ComponentProps<"span"> {
+  variant?: BadgeVariant
 }
 
 const variantStyles: Record<BadgeVariant, string> = {
@@ -12,24 +12,25 @@ const variantStyles: Record<BadgeVariant, string> = {
   success: "bg-success text-success-foreground",
   warning: "bg-warning text-warning-foreground",
   info: "bg-info text-info-foreground",
-};
+}
 
-const Badge = forwardRef<HTMLSpanElement, BadgeProps>(
-  ({ variant = "secondary", className = "", ...props }, ref) => {
-    return (
-      <span
-        ref={ref}
-        className={twMerge(
-          "inline-flex items-center gap-1 rounded-full px-2 py-2 font-mono text-sm leading-none",
-          variantStyles[variant],
-          className,
-        )}
-        {...props}
-      />
-    );
-  },
-);
+function Badge({
+  variant = "secondary",
+  className = "",
+  ref,
+  ...props
+}: BadgeProps) {
+  return (
+    <span
+      ref={ref}
+      className={twMerge(
+        "inline-flex items-center gap-1 rounded-full px-2 py-2 font-mono text-sm leading-none",
+        variantStyles[variant],
+        className,
+      )}
+      {...props}
+    />
+  )
+}
 
-Badge.displayName = "Badge";
-
-export { Badge, type BadgeProps };
+export { Badge, type BadgeProps }

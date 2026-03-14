@@ -1,24 +1,22 @@
-"use client";
+"use client"
 
-import * as CheckboxPrimitive from "@radix-ui/react-checkbox";
-import {
-  type ComponentPropsWithoutRef,
-  type ReactNode,
-  forwardRef,
-} from "react";
-import { twMerge } from "tailwind-merge";
+import * as CheckboxPrimitive from "@radix-ui/react-checkbox"
+import type { ComponentProps, ReactNode } from "react"
+import { twMerge } from "tailwind-merge"
 
-interface CheckboxProps extends ComponentPropsWithoutRef<
-  typeof CheckboxPrimitive.Root
-> {
-  label?: ReactNode;
-  description?: ReactNode;
+interface CheckboxProps extends ComponentProps<typeof CheckboxPrimitive.Root> {
+  label?: ReactNode
+  description?: ReactNode
 }
 
-const Checkbox = forwardRef<
-  React.ComponentRef<typeof CheckboxPrimitive.Root>,
-  CheckboxProps
->(({ label, description, className = "", id, ...props }, ref) => {
+function Checkbox({
+  label,
+  description,
+  className = "",
+  id,
+  ref,
+  ...props
+}: CheckboxProps) {
   return (
     <div className="flex gap-2">
       <CheckboxPrimitive.Root
@@ -64,9 +62,7 @@ const Checkbox = forwardRef<
         </div>
       )}
     </div>
-  );
-});
+  )
+}
 
-Checkbox.displayName = "Checkbox";
-
-export { Checkbox, type CheckboxProps };
+export { Checkbox, type CheckboxProps }

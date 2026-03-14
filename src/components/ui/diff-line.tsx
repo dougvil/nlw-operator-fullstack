@@ -1,11 +1,11 @@
-import { type HTMLAttributes, forwardRef } from "react";
-import { twMerge } from "tailwind-merge";
+import type { ComponentProps } from "react"
+import { twMerge } from "tailwind-merge"
 
-type DiffLineType = "removed" | "added" | "context";
+type DiffLineType = "removed" | "added" | "context"
 
-interface DiffLineProps extends HTMLAttributes<HTMLDivElement> {
-  variant: DiffLineType;
-  code: string;
+interface DiffLineProps extends ComponentProps<"div"> {
+  variant: DiffLineType
+  code: string
 }
 
 const VARIANT_STYLES: Record<
@@ -27,42 +27,44 @@ const VARIANT_STYLES: Record<
     prefix: "text-tertiary",
     code: "text-muted-foreground",
   },
-};
+}
 
 const PREFIX: Record<DiffLineType, string> = {
   removed: "-",
   added: "+",
   context: " ",
-};
+}
 
-const DiffLine = forwardRef<HTMLDivElement, DiffLineProps>(
-  ({ variant, code, className = "", ...props }, ref) => {
-    const styles = VARIANT_STYLES[variant];
-    return (
-      <div
-        ref={ref}
-        className={twMerge(
-          "flex gap-2 px-4 py-2 font-mono text-[13px] leading-normal",
-          styles.row,
-          className,
-        )}
-        {...props}
-      >
-        <span className={twMerge("shrink-0 select-none w-3", styles.prefix)}>
-          {PREFIX[variant]}
-        </span>
-        <span className={styles.code}>{code}</span>
-      </div>
-    );
-  },
-);
+function DiffLine({
+  variant,
+  code,
+  className = "",
+  ref,
+  ...props
+}: DiffLineProps) {
+  const styles = VARIANT_STYLES[variant]
+  return (
+    <div
+      ref={ref}
+      className={twMerge(
+        "flex gap-2 px-4 py-2 font-mono text-[13px] leading-normal",
+        styles.row,
+        className,
+      )}
+      {...props}
+    >
+      <span className={twMerge("shrink-0 select-none w-3", styles.prefix)}>
+        {PREFIX[variant]}
+      </span>
+      <span className={styles.code}>{code}</span>
+    </div>
+  )
+}
 
-DiffLine.displayName = "DiffLine";
+interface DiffBlockProps extends ComponentProps<"div"> {}
 
-interface DiffBlockProps extends HTMLAttributes<HTMLDivElement> {}
-
-const DiffBlock = forwardRef<HTMLDivElement, DiffBlockProps>(
-  ({ className = "", ...props }, ref) => (
+function DiffBlock({ className = "", ref, ...props }: DiffBlockProps) {
+  return (
     <div
       ref={ref}
       className={twMerge(
@@ -71,9 +73,7 @@ const DiffBlock = forwardRef<HTMLDivElement, DiffBlockProps>(
       )}
       {...props}
     />
-  ),
-);
+  )
+}
 
-DiffBlock.displayName = "DiffBlock";
-
-export { DiffLine, DiffBlock, type DiffLineProps };
+export { DiffBlock, DiffLine, type DiffLineProps }

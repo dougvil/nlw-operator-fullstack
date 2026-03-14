@@ -1,12 +1,12 @@
-"use client";
+"use client"
 
-import Link from "next/link";
-import { useState } from "react";
-import { Button } from "@/components/ui/button";
-import { CodeEditor } from "@/components/ui/code-editor";
-import { LeaderboardRow } from "@/components/ui/leaderboard-row";
-import { Navbar } from "@/components/ui/navbar";
-import { Switch } from "@/components/ui/switch";
+import Link from "next/link"
+import { useState } from "react"
+import { Button } from "@/components/ui/button"
+import { CodeEditor } from "@/components/ui/code-editor"
+import { LeaderboardRow } from "@/components/ui/leaderboard-row"
+import { Navbar } from "@/components/ui/navbar"
+import { Switch } from "@/components/ui/switch"
 
 const LEADERBOARD_PREVIEW = [
   {
@@ -27,11 +27,11 @@ const LEADERBOARD_PREVIEW = [
     codePreview: "-> FIXME: not authentication",
     language: "rust",
   },
-];
+]
 
 export default function Home() {
-  const [code, setCode] = useState("");
-  const [roastMode, setRoastMode] = useState(true);
+  const [code, setCode] = useState("")
+  const [roastMode, setRoastMode] = useState(true)
 
   return (
     <div className="min-h-screen bg-bg-page text-foreground">
@@ -152,5 +152,5 @@ export default function Home() {
         </section>
       </main>
     </div>
-  );
+  )
 }

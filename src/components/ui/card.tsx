@@ -1,8 +1,8 @@
-import { type HTMLAttributes, forwardRef } from "react";
-import { twMerge } from "tailwind-merge";
+import type { ComponentProps } from "react"
+import { twMerge } from "tailwind-merge"
 
-const Card = forwardRef<HTMLDivElement, HTMLAttributes<HTMLDivElement>>(
-  ({ className = "", ...props }, ref) => (
+function Card({ className = "", ref, ...props }: ComponentProps<"div">) {
+  return (
     <div
       ref={ref}
       className={twMerge(
@@ -11,12 +11,11 @@ const Card = forwardRef<HTMLDivElement, HTMLAttributes<HTMLDivElement>>(
       )}
       {...props}
     />
-  ),
-);
-Card.displayName = "Card";
+  )
+}
 
-const CardHeader = forwardRef<HTMLDivElement, HTMLAttributes<HTMLDivElement>>(
-  ({ className = "", ...props }, ref) => (
+function CardHeader({ className = "", ref, ...props }: ComponentProps<"div">) {
+  return (
     <div
       ref={ref}
       className={twMerge(
@@ -25,30 +24,27 @@ const CardHeader = forwardRef<HTMLDivElement, HTMLAttributes<HTMLDivElement>>(
       )}
       {...props}
     />
-  ),
-);
-CardHeader.displayName = "CardHeader";
+  )
+}
 
-const CardContent = forwardRef<HTMLDivElement, HTMLAttributes<HTMLDivElement>>(
-  ({ className = "", ...props }, ref) => (
+function CardContent({ className = "", ref, ...props }: ComponentProps<"div">) {
+  return (
     <div
       ref={ref}
       className={twMerge("flex flex-col gap-2 p-6", className)}
       {...props}
     />
-  ),
-);
-CardContent.displayName = "CardContent";
+  )
+}
 
-const CardActions = forwardRef<HTMLDivElement, HTMLAttributes<HTMLDivElement>>(
-  ({ className = "", ...props }, ref) => (
+function CardActions({ className = "", ref, ...props }: ComponentProps<"div">) {
+  return (
     <div
       ref={ref}
       className={twMerge("flex items-center gap-2 p-6", className)}
       {...props}
     />
-  ),
-);
-CardActions.displayName = "CardActions";
+  )
+}
 
-export { Card, CardHeader, CardContent, CardActions };
+export { Card, CardActions, CardContent, CardHeader }

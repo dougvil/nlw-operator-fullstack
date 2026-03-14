@@ -1,23 +1,14 @@
-"use client";
+"use client"
 
-import * as SwitchPrimitive from "@radix-ui/react-switch";
-import {
-  type ComponentPropsWithoutRef,
-  type ReactNode,
-  forwardRef,
-} from "react";
-import { twMerge } from "tailwind-merge";
+import * as SwitchPrimitive from "@radix-ui/react-switch"
+import type { ComponentProps, ReactNode } from "react"
+import { twMerge } from "tailwind-merge"
 
-interface SwitchProps extends ComponentPropsWithoutRef<
-  typeof SwitchPrimitive.Root
-> {
-  label?: ReactNode;
+interface SwitchProps extends ComponentProps<typeof SwitchPrimitive.Root> {
+  label?: ReactNode
 }
 
-const Switch = forwardRef<
-  React.ComponentRef<typeof SwitchPrimitive.Root>,
-  SwitchProps
->(({ label, className = "", id, ...props }, ref) => {
+function Switch({ label, className = "", id, ref, ...props }: SwitchProps) {
   return (
     <div className="flex items-center gap-3">
       <SwitchPrimitive.Root
@@ -40,9 +31,7 @@ const Switch = forwardRef<
         </label>
       )}
     </div>
-  );
-});
+  )
+}
 
-Switch.displayName = "Switch";
-
-export { Switch, type SwitchProps };
+export { Switch, type SwitchProps }
