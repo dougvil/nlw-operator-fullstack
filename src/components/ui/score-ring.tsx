@@ -1,11 +1,11 @@
-import type { ComponentProps } from "react";
-import { twMerge } from "tailwind-merge";
+import type { ComponentProps } from "react"
+import { twMerge } from "tailwind-merge"
 
-const GRADIENT_ID = "score-ring-gradient";
+const GRADIENT_ID = "score-ring-gradient"
 
 interface ScoreRingProps extends ComponentProps<"div"> {
-  score: number;
-  size?: number;
+  score: number
+  size?: number
 }
 
 function ScoreRing({
@@ -15,17 +15,17 @@ function ScoreRing({
   ref,
   ...props
 }: ScoreRingProps) {
-  const clampedScore = Math.min(10, Math.max(0, score));
-  const fraction = clampedScore / 10;
-  const strokeWidth = 4;
-  const r = size / 2 - strokeWidth / 2;
-  const cx = size / 2;
-  const cy = size / 2;
-  const circumference = 2 * Math.PI * r;
-  const dashOffset = circumference * (1 - fraction);
+  const clampedScore = Math.min(10, Math.max(0, score))
+  const fraction = clampedScore / 10
+  const strokeWidth = 4
+  const r = size / 2 - strokeWidth / 2
+  const cx = size / 2
+  const cy = size / 2
+  const circumference = 2 * Math.PI * r
+  const dashOffset = circumference * (1 - fraction)
 
   const scoreLabel =
-    clampedScore % 1 === 0 ? clampedScore.toString() : clampedScore.toFixed(1);
+    clampedScore % 1 === 0 ? clampedScore.toString() : clampedScore.toFixed(1)
 
   return (
     <div
@@ -93,7 +93,7 @@ function ScoreRing({
         </span>
       </div>
     </div>
-  );
+  )
 }
 
-export { ScoreRing, type ScoreRingProps };
+export { ScoreRing, type ScoreRingProps }
