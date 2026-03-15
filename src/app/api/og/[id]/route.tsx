@@ -87,10 +87,11 @@ function RoastOgImage({
             </svg>
             {/* Score number */}
             <div
-              tw="absolute flex items-center justify-center"
-              style={{ color: "#ffffff", fontSize: 40, fontWeight: 700 }}
+              tw="absolute flex items-center justify-center gap-1"
+              style={{ top: 0, left: 0, width: 160, height: 160 }}
             >
-              {score.toFixed(1)}
+              <span style={{ color: "#ffffff", fontSize: 40, fontWeight: 700 }}>{score.toFixed(1)}</span>
+              <span style={{ color: "#666666", fontSize: 24, fontWeight: 400 }}>/10</span>
             </div>
           </div>
 
@@ -151,9 +152,9 @@ export async function GET(
   }
 
   const { submission } = data
-  const processing = submission.status === "processing"
+  const processing = submission.status !== "done"
   const score = parseFloat(submission.score)
-  const rawRoast = submission.roast_text ?? ""
+  const rawRoast = submission.roast_text
   const roastSnippet = rawRoast.length > 120 ? rawRoast.slice(0, 120) + "…" : rawRoast
 
   return new ImageResponse(
@@ -165,6 +166,13 @@ export async function GET(
       roastSnippet={roastSnippet}
       processing={processing}
     />,
-    { width: 1200, height: 630, format: "webp" },
+    {
+      width: 1200,
+      height: 630,
+      format: "webp",
+      headers: {
+        "Cache-Control": "public, max-age=86400, stale-while-revalidate=604800",
+      },
+    },
   )
 }
