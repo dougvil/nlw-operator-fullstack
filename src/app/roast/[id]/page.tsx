@@ -9,6 +9,7 @@ import { ScoreRing } from "@/components/ui/score-ring"
 import type { issueSeverityEnum } from "@/db/schema/issues"
 import type { verdictEnum } from "@/db/schema/submissions"
 import { caller } from "@/trpc/server"
+import { RoastProcessing } from "./_components/roast-processing"
 
 export const metadata: Metadata = {
   title: "roast results | devroast",
@@ -55,14 +56,7 @@ export default async function RoastResultsPage({
     })
 
     if (submission.status === "processing") {
-      return (
-        <div className="min-h-screen bg-bg-page text-foreground">
-          <Navbar links={[{ label: "leaderboard", href: "/leaderboard" }]} />
-          <main className="max-w-4xl mx-auto px-10 py-10">
-            <p className="text-muted-foreground">Processing...</p>
-          </main>
-        </div>
-      )
+      return <RoastProcessing id={id} />
     }
 
     if (submission.status === "error") {
