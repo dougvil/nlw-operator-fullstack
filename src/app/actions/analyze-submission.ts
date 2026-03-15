@@ -23,6 +23,8 @@ export async function analyzeSubmission(submissionId: string): Promise<void> {
       throw new Error("Submission not found")
     }
 
+    if (submission.status !== "processing") return
+
     const result = await analyzeCode({
       code: submission.code,
       language: submission.language,
