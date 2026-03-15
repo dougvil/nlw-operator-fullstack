@@ -1,0 +1,2 @@
+CREATE TYPE "public"."submission_status" AS ENUM('processing', 'done', 'error');--> statement-breakpoint
+ALTER TABLE "submissions" ADD COLUMN "status" "submission_status" DEFAULT 'processing' NOT NULL;

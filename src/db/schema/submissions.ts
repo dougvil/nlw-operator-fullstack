@@ -32,6 +32,12 @@ export const verdictEnum = pgEnum("verdict", [
   "clean_code",
 ])
 
+export const statusEnum = pgEnum("submission_status", [
+  "processing",
+  "done",
+  "error",
+])
+
 export const submissions = pgTable("submissions", {
   id: uuid("id").defaultRandom().primaryKey(),
   code: text("code").notNull(),
@@ -41,6 +47,7 @@ export const submissions = pgTable("submissions", {
   score: numeric("score", { precision: 4, scale: 2 }).notNull(),
   verdict: verdictEnum("verdict").notNull(),
   roast_text: text("roast_text").notNull(),
+  status: statusEnum("status").default("processing").notNull(),
   created_at: timestamp("created_at").defaultNow().notNull(),
 })
 
