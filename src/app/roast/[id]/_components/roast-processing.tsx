@@ -1,42 +1,42 @@
-"use client"
+"use client";
 
-import { useRouter } from "next/navigation"
-import { useEffect } from "react"
-import { analyzeSubmission } from "@/app/actions/analyze-submission"
-import { Navbar } from "@/components/ui/navbar"
+import { useRouter } from "next/navigation";
+import { useEffect } from "react";
+import { analyzeSubmission } from "@/app/actions/analyze-submission";
+import { Navbar } from "@/components/ui/navbar";
 
 const LINES = [
   "$ analyzing code...",
   "> running shame detector...",
   "> calculating cringe score...",
   "> generating roast...",
-]
+];
 
 export function RoastProcessing({ id }: { id: string }) {
-  const router = useRouter()
+  const router = useRouter();
 
   useEffect(() => {
     analyzeSubmission(id).catch(() => {
       // error — page will re-render with status "error" on next refresh
-    })
-  }, [id])
+    });
+  }, [id]);
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: router is stable in Next.js 13+
   useEffect(() => {
     const interval = setInterval(() => {
-      router.refresh()
-    }, 2000)
+      router.refresh();
+    }, 2000);
 
     const timeout = setTimeout(() => {
-      clearInterval(interval)
-      router.push("/")
-    }, 60000)
+      clearInterval(interval);
+      router.push("/");
+    }, 60000);
 
     return () => {
-      clearInterval(interval)
-      clearTimeout(timeout)
-    }
-  }, [])
+      clearInterval(interval);
+      clearTimeout(timeout);
+    };
+  }, []);
 
   return (
     <div className="min-h-screen bg-background text-foreground flex flex-col">
@@ -74,5 +74,5 @@ export function RoastProcessing({ id }: { id: string }) {
         </div>
       </main>
     </div>
-  )
+  );
 }

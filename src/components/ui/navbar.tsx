@@ -1,14 +1,15 @@
-import type { ComponentProps } from "react"
-import { twMerge } from "tailwind-merge"
+import Link from "next/link";
+import type { ComponentProps } from "react";
+import { twMerge } from "tailwind-merge";
 
 interface NavLink {
-  label: string
-  href: string
+  label: string;
+  href: string;
 }
 
 interface NavbarProps extends ComponentProps<"nav"> {
-  title?: string
-  links?: NavLink[]
+  title?: string;
+  links?: NavLink[];
 }
 
 function Navbar({
@@ -29,14 +30,14 @@ function Navbar({
       {...props}
     >
       {/* Logo */}
-      <div className="flex items-center gap-2">
+      <Link href="/" className="flex items-center gap-2">
         <span className="font-mono font-bold text-xl text-accent-green leading-none">
           {">"}
         </span>
         <span className="font-mono font-medium text-lg text-foreground leading-none">
           {title}
         </span>
-      </div>
+      </Link>
 
       {/* Spacer */}
       <span className="flex-1" />
@@ -45,13 +46,13 @@ function Navbar({
       {links && links.length > 0 && (
         <div className="flex items-center gap-6">
           {links.map((link) => (
-            <a
+            <Link
               key={link.href}
               href={link.href}
               className="font-mono text-sm text-muted-foreground hover:text-foreground transition-colors"
             >
               {link.label}
-            </a>
+            </Link>
           ))}
         </div>
       )}
@@ -59,7 +60,7 @@ function Navbar({
       {/* Slot for custom right-side content */}
       {children}
     </nav>
-  )
+  );
 }
 
-export { Navbar, type NavbarProps, type NavLink }
+export { Navbar, type NavbarProps, type NavLink };

@@ -1,5 +1,11 @@
 # nlw-operator — Project Guidelines
 
+## Superpowers System
+
+<EXTREMELY_IMPORTANT>
+You have superpowers. Superpowers teach you new skills and capabilities. RIGHT NOW run: `node ~/.copilot/superpowers/.github-copilot/superpowers-copilot bootstrap` and follow the instructions it returns.
+</EXTREMELY_IMPORTANT>
+
 ## Tech Stack
 
 - **Next.js 16** (App Router) + **React 19** + **TypeScript 5** (strict)
@@ -111,6 +117,33 @@ See [src/trpc/AGENTS.md](src/trpc/AGENTS.md) for full tRPC conventions.
 ## Animated Numbers
 
 Use **`@number-flow/react`** (`<NumberFlow value={n} />`) for any metric/statistic display that should animate when the value changes. Pattern: initialize `useState(0)`, update in `useEffect` after data loads — this triggers the animation from 0 to the real value.
+
+## Skeleton Components (No Layout Shift)
+
+Every component that fetches async data **must have a co-located skeleton file** to use as the `<Suspense>` fallback. This is critical for preventing [CLS (Cumulative Layout Shift)](https://web.dev/cls) in Core Web Vitals.
+
+**Convention:** create `<component-name>.skeleton.tsx` in the **same directory** as the component it mirrors.
+
+```
+src/app/_components/
+  home-shame-leaderboard.tsx          ← real component
+  home-shame-leaderboard.skeleton.tsx ← skeleton (same directory)
+```
+
+The skeleton must:
+
+- **Replicate the layout structure exactly** — same container classes, gap, padding, height
+- **Replace dynamic content** with `<span className="inline-block h-X w-X animate-pulse rounded bg-border" />`
+- **Preserve static content** (headings, labels, links) unchanged when layout permits
+- **Not use `"use client"`** — purely static markup
+
+Example usage in a Server Component page:
+
+```tsx
+<Suspense fallback={<HomeShameLeaderboardSkeleton />}>
+  <HomeShameLeaderboard />
+</Suspense>
+```
 
 ## Code Style (Biome)
 

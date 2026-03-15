@@ -13,14 +13,14 @@ Permitir que o usuário cole um trecho de código, escolha ativar ou não o roas
 
 ## Decisões Técnicas
 
-| Decisão | Escolha | Motivo |
-|---|---|---|
-| Provedor de IA | **Google Gemini** (`gemini-2.0-flash`) | Structured output nativo via `responseJsonSchema` |
-| SDK | `@google/genai` | Oficial Google, suporte a `responseMimeType: "application/json"` |
-| Fluxo de navegação | Redirect imediato + polling | Melhor UX — usuário não espera na home |
-| Loading state | Tela dedicada "roasting..." | Clara e imersiva, alinhada com o tom da aplicação |
-| Chamadas à IA | Uma única chamada com JSON estruturado | Simplicidade (YAGNI) |
-| Share roast | **Não implementar** nesta feature | Fora de escopo — feature futura |
+| Decisão            | Escolha                                | Motivo                                                           |
+| ------------------ | -------------------------------------- | ---------------------------------------------------------------- |
+| Provedor de IA     | **Google Gemini** (`gemini-2.0-flash`) | Structured output nativo via `responseJsonSchema`                |
+| SDK                | `@google/genai`                        | Oficial Google, suporte a `responseMimeType: "application/json"` |
+| Fluxo de navegação | Redirect imediato + polling            | Melhor UX — usuário não espera na home                           |
+| Loading state      | Tela dedicada "roasting..."            | Clara e imersiva, alinhada com o tom da aplicação                |
+| Chamadas à IA      | Uma única chamada com JSON estruturado | Simplicidade (YAGNI)                                             |
+| Share roast        | **Não implementar** nesta feature      | Fora de escopo — feature futura                                  |
 
 ---
 
@@ -64,11 +64,13 @@ Requer nova migration Drizzle.
 ## Camada de IA: `src/lib/ai/analyze.ts`
 
 ### Dependência
+
 ```bash
 npm install @google/genai
 ```
 
 ### Variável de ambiente
+
 ```
 GEMINI_API_KEY=...
 ```
@@ -78,45 +80,57 @@ GEMINI_API_KEY=...
 ```ts
 const AnalysisSchema = z.object({
   score: z.number().min(0).max(10),
-  verdict: z.enum(["catastrophic", "needs_serious_help", "needs_improvement", "acceptable", "clean_code"]),
+  verdict: z.enum([
+    "catastrophic",
+    "needs_serious_help",
+    "needs_improvement",
+    "acceptable",
+    "clean_code",
+  ]),
   roast_text: z.string(),
-  issues: z.array(z.object({
-    severity: z.enum(["critical", "warning", "good"]),
-    title: z.string().max(120),
-    description: z.string(),
-    display_order: z.number().int(),
-  })),
+  issues: z.array(
+    z.object({
+      severity: z.enum(["critical", "warning", "good"]),
+      title: z.string().max(120),
+      description: z.string(),
+      display_order: z.number().int(),
+    }),
+  ),
   diff: z.object({
     original_code: z.string(),
     improved_code: z.string(),
   }),
-})
+});
 ```
 
 ### System prompt (roast_mode: false)
+
 > Você é um engenheiro de software sênior fazendo code review. Analise o código fornecido de forma técnica e objetiva.
 
 ### System prompt (roast_mode: true)
+
 > Você é um engenheiro de software sênior extremamente sarcástico e impaciente, traumatizado por anos de manutenção de código legado. Analise o código com brutalidade cômica, como se fosse o pior código que já viu na sua vida — mesmo que seja razoável.
 
 ### Chamada Gemini
 
 ```ts
-import { GoogleGenAI, Type } from "@google/genai"
+import { GoogleGenAI, Type } from "@google/genai";
 
-const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY })
+const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
 
 const response = await ai.models.generateContent({
   model: "gemini-2.0-flash",
   contents: `${systemPrompt}\n\nLanguage: ${language}\n\nCode:\n${code}`,
   config: {
     responseMimeType: "application/json",
-    responseJsonSchema: { /* shape do AnalysisSchema */ },
+    responseJsonSchema: {
+      /* shape do AnalysisSchema */
+    },
   },
-})
+});
 
-const raw = JSON.parse(response.text ?? "")
-return AnalysisSchema.parse(raw) // lança se malformado
+const raw = JSON.parse(response.text ?? "");
+return AnalysisSchema.parse(raw); // lança se malformado
 ```
 
 ---
@@ -124,7 +138,7 @@ return AnalysisSchema.parse(raw) // lança se malformado
 ## Server Action: `src/app/actions/analyze-submission.ts`
 
 ```ts
-"use server"
+"use server";
 
 // 1. Busca submission do DB pelo id
 // 2. Chama analyzeCode({ code, language, roast_mode })
@@ -142,15 +156,19 @@ return AnalysisSchema.parse(raw) // lança se malformado
 ### `submissions.create` (mutation)
 
 Input (Zod):
+
 ```ts
 z.object({
   code: z.string().min(1).max(5000),
-  language: z.enum([/* languageEnum values */]),
+  language: z.enum([
+    /* languageEnum values */
+  ]),
   roast_mode: z.boolean(),
-})
+});
 ```
 
 Ação:
+
 - Detecta `line_count` via `code.split("\n").length`
 - Insere submission com `status: "processing"`, `score: "0"`, `verdict: "acceptable"`, `roast_text: ""`
 - Retorna `{ id }`
@@ -164,6 +182,7 @@ Retorna: submission + issues ordenados por `display_order` + diffs
 Erro: `TRPCError({ code: "NOT_FOUND" })` se não encontrar
 
 Adicionar ao `src/trpc/routers/_app.ts`:
+
 ```ts
 submissions: submissionsRouter,
 ```
@@ -205,17 +224,17 @@ Busca via `caller.submissions.getById({ id })` no Server Component.
 
 ## Arquivos Modificados / Novos
 
-| Arquivo | Tipo | Descrição |
-|---|---|---|
-| `src/db/schema/submissions.ts` | modificado | + coluna `status` com enum |
-| `drizzle/migrations/XXXX_add_status_to_submissions.sql` | novo | migration da coluna |
-| `src/lib/ai/analyze.ts` | novo | wrapper Gemini com structured output |
-| `src/app/actions/analyze-submission.ts` | novo | Server Action de orquestração |
-| `src/trpc/routers/submissions.ts` | novo | procedures `create` e `getById` |
-| `src/trpc/routers/_app.ts` | modificado | adiciona `submissionsRouter` |
-| `src/app/_components/home-code-section.tsx` | modificado | mutation + redirect |
-| `src/app/roast/[id]/page.tsx` | modificado | dados reais + branch por status |
-| `src/app/roast/[id]/_components/roast-processing.tsx` | novo | tela de loading |
+| Arquivo                                                 | Tipo       | Descrição                            |
+| ------------------------------------------------------- | ---------- | ------------------------------------ |
+| `src/db/schema/submissions.ts`                          | modificado | + coluna `status` com enum           |
+| `drizzle/migrations/XXXX_add_status_to_submissions.sql` | novo       | migration da coluna                  |
+| `src/lib/ai/analyze.ts`                                 | novo       | wrapper Gemini com structured output |
+| `src/app/actions/analyze-submission.ts`                 | novo       | Server Action de orquestração        |
+| `src/trpc/routers/submissions.ts`                       | novo       | procedures `create` e `getById`      |
+| `src/trpc/routers/_app.ts`                              | modificado | adiciona `submissionsRouter`         |
+| `src/app/_components/home-code-section.tsx`             | modificado | mutation + redirect                  |
+| `src/app/roast/[id]/page.tsx`                           | modificado | dados reais + branch por status      |
+| `src/app/roast/[id]/_components/roast-processing.tsx`   | novo       | tela de loading                      |
 
 ---
 

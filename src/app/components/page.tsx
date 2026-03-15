@@ -16,7 +16,7 @@ import {
   CardHeader,
 } from "@/components/ui/card"
 import { Checkbox } from "@/components/ui/checkbox"
-import { CodeBlock } from "@/components/ui/code-block"
+import { CodeBlock, CodeBlockHeader } from "@/components/ui/code-block"
 import {
   Dialog,
   DialogContent,
@@ -556,18 +556,20 @@ export default function ComponentsPage() {
           <h2 className="text-xl font-semibold mb-6 border-b border-border pb-2">
             Code Block
           </h2>
-          <CodeBlock
-            fileName="calculate.js"
-            lang="javascript"
-            className="max-w-xl"
-            code={`function calculateTotal(items) {
+          <div className="border border-border overflow-hidden max-w-xl">
+            <CodeBlockHeader fileName="calculate.js" />
+            <CodeBlock
+              lang="javascript"
+              className="border-0"
+              code={`function calculateTotal(items) {
   var total = 0;
   for (let i = 0; i < items.length; i++) {
     total += items[i];
   }
   return total;
 }`}
-          />
+            />
+          </div>
         </section>
 
         {/* Diff Line */}

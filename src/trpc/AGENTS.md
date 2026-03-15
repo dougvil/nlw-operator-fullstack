@@ -112,6 +112,26 @@ export async function generateMetadata({ params }) {
 
 ---
 
+## Padrão: Queries Paralelas com Promise.all
+
+Quando um procedure precisa executar **múltiplas queries independentes**, use `Promise.all` para rodá-las em paralelo e reduzir a latência total.
+
+```ts
+// ✅ correto — queries paralelas
+const [rows, [countResult]] = await Promise.all([
+  ctx.db.select({ ... }).from(submissions).orderBy(...).limit(3),
+  ctx.db.select({ total: sql<number>`count(*)::int` }).from(submissions),
+])
+
+// ❌ evitar — queries sequenciais desnecessárias
+const rows = await ctx.db.select(...).from(submissions).limit(3)
+const [countResult] = await ctx.db.select({ total: sql`count(*)` }).from(submissions)
+```
+
+Aplique sempre que as queries não tiverem dependência entre si — o tempo total passa a ser o da query mais lenta, não a soma de todas.
+
+---
+
 ## Segurança: SQL Injection
 
 O Drizzle ORM é seguro por padrão pois usa prepared statements parametrizados. Porém, ao usar o tag `sql` manualmente:

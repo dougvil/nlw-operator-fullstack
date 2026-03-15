@@ -256,6 +256,81 @@ function issueCountForVerdict(verdict: string): number {
   return faker.number.int({ min, max })
 }
 
+// ─── Worst-code fixtures (always seeded, score near zero) ───────────────────
+
+const WORST_CODE_FIXTURES = [
+  {
+    language: "javascript" as const,
+    verdict: "catastrophic" as const,
+    score: "0.4",
+    roastPhrase: "eval() with user input. bold. criminally bold.",
+    code: `var password = "admin123"
+var db_url = "mysql://root:admin123@prod-server/users"
+
+function doEverything(req, res) {
+  var query = "SELECT * FROM users WHERE id = " + req.params.id
+  var result = eval("db.execute('" + query + "')")
+  if (result) {
+    for (var i = 0; i < result.length; i++) {
+      console.log(result[i])
+      if (result[i].role == "admin") {
+        res.send(JSON.stringify(result[i]))
+        sendEmail(result[i].email, password)
+        updateLog(result[i].id, new Date())
+      }
+    }
+  }
+}`,
+  },
+  {
+    language: "python" as const,
+    verdict: "catastrophic" as const,
+    score: "0.2",
+    roastPhrase:
+      "i didn't know it was possible to violate this many best practices in 3 lines.",
+    code: `password = "supersecret123"
+api_key = "sk-prod-9f8a7b6c"
+
+def process_user_data(data, db, cache, log, mailer, flag, retry):
+    if data:
+        if db:
+            if flag == True:
+                query = "SELECT * FROM users WHERE email = '" + data['email'] + "'"
+                result = db.execute(query)
+                if result:
+                    for row in result:
+                        cache.set(row['id'], row)
+                        log.write(str(row))
+                        if retry:
+                            mailer.send(row['email'], password)
+                        return row`,
+  },
+  {
+    language: "typescript" as const,
+    verdict: "catastrophic" as const,
+    score: "0.1",
+    roastPhrase: "this code is what YOLO looks like in production.",
+    code: `const SECRET_KEY = "jwt-super-secret-dont-tell"
+const DB_PASS = "root123"
+
+function authenticateAndProcess(req: any, res: any, db: any): any {
+  const token = req.headers['x-token']
+  // @ts-ignore
+  const user = eval("verifyToken('" + token + "', '" + SECRET_KEY + "')")
+  const query = "SELECT * FROM accounts WHERE user_id = " + user.id
+  const data = db.query(query)
+  console.log("user data:", data)
+  for (var i = 0; i < data.length; i++) {
+    if (data[i].balance > 0) {
+      data[i].balance -= 10
+      db.query("UPDATE accounts SET balance = " + data[i].balance + " WHERE id = " + data[i].id)
+    }
+  }
+  res.send(data)
+}`,
+  },
+]
+
 // ─── Seed ───────────────────────────────────────────────────────────────────
 
 async function seed() {
@@ -263,6 +338,52 @@ async function seed() {
   await db.delete(schema.diffs)
   await db.delete(schema.issues)
   await db.delete(schema.submissions)
+
+  console.log("🌱 seeding 3 worst-code roasts…")
+
+  for (const fixture of WORST_CODE_FIXTURES) {
+    const lineCount = fixture.code.split("\n").length
+
+    const [submission] = await db
+      .insert(schema.submissions)
+      .values({
+        code: fixture.code,
+        language: fixture.language,
+        line_count: lineCount,
+        roast_mode: true,
+        score: fixture.score,
+        verdict: fixture.verdict,
+        roast_text: fixture.roastPhrase,
+        created_at: faker.date.recent({ days: 90 }),
+      })
+      .returning({ id: schema.submissions.id })
+
+    const selectedIssues = pickRandomN(
+      ISSUE_TEMPLATES.filter((i) => i.severity === "critical"),
+      3,
+    )
+
+    await db.insert(schema.issues).values(
+      selectedIssues.map((issue, idx) => ({
+        submission_id: submission.id,
+        severity: issue.severity,
+        title: issue.title,
+        description: issue.description,
+        display_order: idx + 1,
+      })),
+    )
+
+    const improvedCode = fixture.code
+      .replace(/var /g, "const ")
+      .replace(/eval\(/g, "// eval( -- removed for safety\n// ")
+      .replace(/console\.log/g, "logger.debug")
+
+    await db.insert(schema.diffs).values({
+      submission_id: submission.id,
+      original_code: fixture.code,
+      improved_code: improvedCode,
+    })
+  }
 
   console.log("🌱 seeding 100 roasts…")
 
