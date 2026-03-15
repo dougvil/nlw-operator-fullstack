@@ -3,7 +3,7 @@ import { asc, eq } from "drizzle-orm"
 import { z } from "zod"
 import { diffs } from "@/db/schema/diffs"
 import { issues } from "@/db/schema/issues"
-import { submissions } from "@/db/schema/submissions"
+import { languageEnum, submissions } from "@/db/schema/submissions"
 import { publicProcedure, router } from "../init"
 
 export const submissionsRouter = router({
@@ -11,25 +11,12 @@ export const submissionsRouter = router({
     .input(
       z.object({
         code: z.string().min(1).max(5000),
-        language: z.enum([
-          "javascript",
-          "typescript",
-          "python",
-          "rust",
-          "go",
-          "java",
-          "sql",
-          "html",
-          "css",
-          "json",
-          "bash",
-          "other",
-        ]),
+        language: z.enum(languageEnum.enumValues),
         roast_mode: z.boolean(),
       }),
     )
     .mutation(async ({ ctx, input }) => {
-      const line_count = input.code.split("\n").length
+      const line_count = input.code.trim().split("\n").length
       const [inserted] = await ctx.db
         .insert(submissions)
         .values({
@@ -43,6 +30,11 @@ export const submissionsRouter = router({
           roast_text: "",
         })
         .returning({ id: submissions.id })
+      if (!inserted)
+        throw new TRPCError({
+          code: "INTERNAL_SERVER_ERROR",
+          message: "Failed to create submission",
+        })
       return { id: inserted.id }
     }),
 
