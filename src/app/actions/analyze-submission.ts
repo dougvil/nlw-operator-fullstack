@@ -1,0 +1,59 @@
+"use server"
+
+import { eq } from "drizzle-orm"
+import { db } from "@/db"
+import { diffs } from "@/db/schema/diffs"
+import { issues } from "@/db/schema/issues"
+import { submissions } from "@/db/schema/submissions"
+import { analyzeCode } from "@/lib/ai/analyze"
+
+export async function analyzeSubmission(submissionId: string): Promise<void> {
+  try {
+    const submission = await db.query.submissions.findFirst({
+      where: eq(submissions.id, submissionId),
+    })
+
+    if (!submission) {
+      throw new Error("Submission not found")
+    }
+
+    const result = await analyzeCode({
+      code: submission.code,
+      language: submission.language,
+      roast_mode: submission.roast_mode,
+    })
+
+    await db.transaction(async (tx) => {
+      await tx
+        .update(submissions)
+        .set({
+          score: String(result.score),
+          verdict: result.verdict,
+          roast_text: result.roast_text,
+          status: "done",
+        })
+        .where(eq(submissions.id, submissionId))
+
+      if (result.issues.length > 0) {
+        await tx.insert(issues).values(
+          result.issues.map((issue) => ({
+            submission_id: submissionId,
+            ...issue,
+          })),
+        )
+      }
+
+      await tx.insert(diffs).values({
+        submission_id: submissionId,
+        original_code: result.diff.original_code,
+        improved_code: result.diff.improved_code,
+      })
+    })
+  } catch (error) {
+    await db
+      .update(submissions)
+      .set({ status: "error" })
+      .where(eq(submissions.id, submissionId))
+    throw error
+  }
+}
