@@ -23,17 +23,94 @@ npm run format    # Format only
 ```
 src/
   app/
-    layout.tsx          # Root layout: fonts, metadata, <html>/<body>
-    page.tsx            # Home page
+    layout.tsx          # Root layout: fonts, metadata, <html>/<body>, TRPCReactProvider
+    page.tsx            # Home page (Server Component)
     globals.css         # Tailwind v4 entry + all CSS design tokens
+    _components/        # Page-local components (not shared — see AGENTS.md here)
+    api/
+      trpc/[trpc]/
+        route.ts        # tRPC HTTP handler (GET + POST)
     components/
       page.tsx          # /components route — showcase for all UI components
   components/
     ui/                 # Reusable UI primitives (see AGENTS.md here)
+  trpc/                 # tRPC layer (see AGENTS.md here)
+    init.ts             # initTRPC + context (injects db)
+    client.tsx          # TRPCReactProvider + useTRPC (Client Components)
+    server.tsx          # trpc proxy + HydrateClient + prefetch (Server Components)
+    query-client.ts     # makeQueryClient() factory
+    routers/
+      _app.ts           # AppRouter root (merge all routers here)
+  db/                   # Drizzle ORM (see AGENTS.md here)
+    index.ts            # db singleton
+    schema/             # Table definitions
 ```
 
 - Path alias `@/*` maps to `src/*`
-- Pages with state/interactivity use `"use client"`; no `import React` needed (`jsx: react-jsx`)
+- Pages are **Server Components** by default; add `"use client"` only when state/effects are needed
+- No `import React` needed (`jsx: react-jsx`)
+
+## tRPC
+
+The project uses **tRPC v11 + TanStack React Query** as the type-safe API layer between frontend and Drizzle.
+
+**Before every request reaches the DB, user input MUST be validated by Zod** in the procedure's `.input(z.object({...}))`.
+
+### Server Component pattern (prefetch + Suspense streaming)
+
+```tsx
+// app/some-page/page.tsx  ← Server Component
+import { prefetch, trpc, HydrateClient } from "@/trpc/server";
+import { Suspense } from "react";
+
+export default function Page() {
+  prefetch(trpc.router.procedure.queryOptions());
+  return (
+    <HydrateClient>
+      <Suspense fallback={<MySkeleton />}>
+        <MyClientComponent />
+      </Suspense>
+    </HydrateClient>
+  );
+}
+```
+
+```tsx
+// app/some-page/my-client-component.tsx  ← Client Component
+"use client";
+import { useSuspenseQuery } from "@tanstack/react-query";
+import { useTRPC } from "@/trpc/client";
+
+export function MyClientComponent() {
+  const trpc = useTRPC();
+  const { data } = useSuspenseQuery(trpc.router.procedure.queryOptions());
+  // ...
+}
+```
+
+### Direct server-only data (no client hydration needed)
+
+```tsx
+import { caller } from "@/trpc/server";
+
+export default async function Page() {
+  const data = await caller.router.procedure();
+  // data is available only on the server (e.g. for metadata/OG)
+}
+```
+
+### Adding a new router
+
+1. Create `src/trpc/routers/<domain>.ts` — export `<domain>Router`
+2. Add it to `src/trpc/routers/_app.ts` under `appRouter`
+3. All procedures must use Zod `.input()` validation
+4. Use `TRPCError` with `code: "NOT_FOUND"` for missing resources
+
+See [src/trpc/AGENTS.md](src/trpc/AGENTS.md) for full tRPC conventions.
+
+## Animated Numbers
+
+Use **`@number-flow/react`** (`<NumberFlow value={n} />`) for any metric/statistic display that should animate when the value changes. Pattern: initialize `useState(0)`, update in `useEffect` after data loads — this triggers the animation from 0 to the real value.
 
 ## Code Style (Biome)
 
@@ -102,4 +179,4 @@ refactor(ui): migrate button variants to record map
 
 - Use **MCP Pencil** (`mcp_pencil_*`) when creating/updating UI components — always extract tokens from the `.pen` design file
 - Use **MCP Tailwind CSS** (`mcp_tailwindcss_*`) for Tailwind-related lookups
-- Use **MCP Context7** (`mcp_context7_*`) for up-to-date Next.js, React, Radix UI docs
+- Use **MCP Context7** (`mcp_context7_*`) for up-to-date Next.js, React, Radix UI, tRPC docs
