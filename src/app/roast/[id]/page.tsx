@@ -6,6 +6,8 @@ import { CodeBlock } from "@/components/ui/code-block"
 import { DiffBlock, DiffLine } from "@/components/ui/diff-line"
 import { Navbar } from "@/components/ui/navbar"
 import { ScoreRing } from "@/components/ui/score-ring"
+import type { issueSeverityEnum } from "@/db/schema/issues"
+import type { verdictEnum } from "@/db/schema/submissions"
 import { caller } from "@/trpc/server"
 
 export const metadata: Metadata = {
@@ -13,13 +15,8 @@ export const metadata: Metadata = {
   description: "Your code has been roasted.",
 }
 
-type Severity = "critical" | "warning" | "good"
-type Verdict =
-  | "catastrophic"
-  | "needs_serious_help"
-  | "needs_improvement"
-  | "acceptable"
-  | "clean_code"
+type Severity = (typeof issueSeverityEnum.enumValues)[number]
+type Verdict = (typeof verdictEnum.enumValues)[number]
 
 const SEVERITY_STYLES: Record<Severity, string> = {
   critical: "text-accent-red",
@@ -58,7 +55,14 @@ export default async function RoastResultsPage({
     })
 
     if (submission.status === "processing") {
-      return <div>Processing...</div>
+      return (
+        <div className="min-h-screen bg-bg-page text-foreground">
+          <Navbar links={[{ label: "leaderboard", href: "/leaderboard" }]} />
+          <main className="max-w-4xl mx-auto px-10 py-10">
+            <p className="text-muted-foreground">Processing...</p>
+          </main>
+        </div>
+      )
     }
 
     if (submission.status === "error") {
@@ -107,16 +111,6 @@ export default async function RoastResultsPage({
                 <span>lang: {submission.language}</span>
                 <span>·</span>
                 <span>{submission.line_count} lines</span>
-              </div>
-
-              {/* Share button */}
-              <div>
-                <button
-                  type="button"
-                  className="font-jetbrains text-xs text-foreground border border-border px-4 py-2 hover:border-foreground transition-colors cursor-pointer"
-                >
-                  $ share_roast
-                </button>
               </div>
             </div>
           </div>
@@ -192,20 +186,16 @@ export default async function RoastResultsPage({
                 <div className="flex items-center h-10 px-4 border-b border-border font-jetbrains text-xs text-muted-foreground">
                   {`your_code.${submission.language} → improved_code.${submission.language}`}
                 </div>
-                {Array.from(diff.original_code.split("\n").entries()).map(
-                  ([i, line]) => (
-                    <DiffLine
-                      key={`removed-${i}`}
-                      variant="removed"
-                      code={line}
-                    />
-                  ),
-                )}
-                {Array.from(diff.improved_code.split("\n").entries()).map(
-                  ([i, line]) => (
-                    <DiffLine key={`added-${i}`} variant="added" code={line} />
-                  ),
-                )}
+                {diff.original_code.split("\n").map((line, i) => (
+                  <DiffLine
+                    key={`removed-${i}`}
+                    variant="removed"
+                    code={line}
+                  />
+                ))}
+                {diff.improved_code.split("\n").map((line, i) => (
+                  <DiffLine key={`added-${i}`} variant="added" code={line} />
+                ))}
               </DiffBlock>
             </div>
           )}
