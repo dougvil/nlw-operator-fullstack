@@ -21,22 +21,36 @@ export function RoastProcessing({ id }: { id: string }) {
     })
   }, [id])
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: router is stable in Next.js 13+
   useEffect(() => {
     const interval = setInterval(() => {
       router.refresh()
     }, 2000)
-    return () => clearInterval(interval)
-  }, [router])
+
+    const timeout = setTimeout(() => {
+      clearInterval(interval)
+      router.push("/")
+    }, 60000)
+
+    return () => {
+      clearInterval(interval)
+      clearTimeout(timeout)
+    }
+  }, [])
 
   return (
-    <div className="min-h-screen bg-bg-page text-foreground flex flex-col">
+    <div className="min-h-screen bg-background text-foreground flex flex-col">
       <Navbar links={[{ label: "leaderboard", href: "/leaderboard" }]} />
-      <main className="flex-1 flex items-center justify-center px-6">
+      <main
+        className="flex-1 flex items-center justify-center px-6"
+        aria-live="polite"
+        aria-label="Analyzing your code, please wait"
+      >
         <div className="font-(family-name:--font-jetbrains-mono) text-sm sm:text-base space-y-2">
           {LINES.map((line, i) => (
             <div
               key={line}
-              className="flex items-center gap-2 opacity-0 animate-[fadeIn_0.3s_ease-in_forwards]"
+              className="flex items-center gap-2 opacity-0 animate-fadeIn"
               style={{ animationDelay: `${i * 0.6}s` }}
             >
               <span
@@ -51,7 +65,7 @@ export function RoastProcessing({ id }: { id: string }) {
             </div>
           ))}
           <div
-            className="flex items-center gap-1 opacity-0 animate-[fadeIn_0.3s_ease-in_forwards]"
+            className="flex items-center gap-1 opacity-0 animate-fadeIn"
             style={{ animationDelay: `${LINES.length * 0.6}s` }}
           >
             <span className="text-accent-green">$</span>
