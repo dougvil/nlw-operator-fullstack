@@ -33,6 +33,10 @@ const AnalysisResultSchema = z.object({
 
 export type AnalysisResult = z.infer<typeof AnalysisResultSchema>
 
+if (!process.env.GEMINI_API_KEY) {
+  throw new Error("GEMINI_API_KEY environment variable is not set")
+}
+
 const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY })
 
 export async function analyzeCode(
@@ -47,6 +51,7 @@ export async function analyzeCode(
     config: {
       systemInstruction,
       responseMimeType: "application/json",
+      // responseJsonSchema must mirror AnalysisResultSchema — keep in sync manually
       responseJsonSchema: {
         type: Type.OBJECT,
         properties: {
@@ -107,6 +112,10 @@ export async function analyzeCode(
     throw new Error("Gemini returned an empty response")
   }
 
-  const raw = JSON.parse(text)
-  return AnalysisResultSchema.parse(raw)
+  try {
+    const raw: unknown = JSON.parse(text)
+    return AnalysisResultSchema.parse(raw)
+  } catch {
+    throw new Error("Failed to parse Gemini response")
+  }
 }
