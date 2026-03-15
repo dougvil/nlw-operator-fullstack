@@ -1,6 +1,7 @@
 "use server"
 
 import { eq } from "drizzle-orm"
+import { z } from "zod"
 import { db } from "@/db"
 import { diffs } from "@/db/schema/diffs"
 import { issues } from "@/db/schema/issues"
@@ -8,6 +9,11 @@ import { submissions } from "@/db/schema/submissions"
 import { analyzeCode } from "@/lib/ai/analyze"
 
 export async function analyzeSubmission(submissionId: string): Promise<void> {
+  const idSchema = z.string().uuid()
+  if (!idSchema.safeParse(submissionId).success) {
+    throw new Error("Invalid submission ID")
+  }
+
   try {
     const submission = await db.query.submissions.findFirst({
       where: eq(submissions.id, submissionId),
@@ -27,7 +33,7 @@ export async function analyzeSubmission(submissionId: string): Promise<void> {
       await tx
         .update(submissions)
         .set({
-          score: String(result.score),
+          score: result.score.toFixed(2),
           verdict: result.verdict,
           roast_text: result.roast_text,
           status: "done",
@@ -54,6 +60,7 @@ export async function analyzeSubmission(submissionId: string): Promise<void> {
       .update(submissions)
       .set({ status: "error" })
       .where(eq(submissions.id, submissionId))
+      .catch(() => {})
     throw error
   }
 }
