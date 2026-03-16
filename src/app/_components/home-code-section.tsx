@@ -1,45 +1,45 @@
-"use client";
+"use client"
 
-import { useMutation } from "@tanstack/react-query";
-import { useRouter } from "next/navigation";
-import { useState } from "react";
-import { Button } from "@/components/ui/button";
-import { CodeEditor } from "@/components/ui/code-editor";
-import { Switch } from "@/components/ui/switch";
-import { languageEnum } from "@/db/schema/submissions";
-import { detectLanguage } from "@/lib/code-editor/detect-language";
-import { useTRPC } from "@/trpc/client";
+import { useMutation } from "@tanstack/react-query"
+import { useRouter } from "next/navigation"
+import { useState } from "react"
+import { Button } from "@/components/ui/button"
+import { CodeEditor } from "@/components/ui/code-editor"
+import { Switch } from "@/components/ui/switch"
+import { languageEnum } from "@/db/schema/submissions"
+import { detectLanguage } from "@/lib/code-editor/detect-language"
+import { useTRPC } from "@/trpc/client"
 
-const MAX_CODE_LENGTH = 5000;
+const MAX_CODE_LENGTH = 5000
 
-type SubmissionLanguage = (typeof languageEnum.enumValues)[number];
+type SubmissionLanguage = (typeof languageEnum.enumValues)[number]
 
 function toSubmissionLanguage(lang: string): SubmissionLanguage {
   return (languageEnum.enumValues as readonly string[]).includes(lang)
     ? (lang as SubmissionLanguage)
-    : "other";
+    : "other"
 }
 
 export function HomeCodeSection() {
-  const [code, setCode] = useState("");
-  const [roastMode, setRoastMode] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-  const isOverLimit = code.length > MAX_CODE_LENGTH;
-  const isEmpty = !code.trim();
+  const [code, setCode] = useState("")
+  const [roastMode, setRoastMode] = useState(true)
+  const [error, setError] = useState<string | null>(null)
+  const isOverLimit = code.length > MAX_CODE_LENGTH
+  const isEmpty = !code.trim()
 
-  const router = useRouter();
-  const trpc = useTRPC();
+  const router = useRouter()
+  const trpc = useTRPC()
   const { mutate, isPending } = useMutation(
     trpc.submissions.create.mutationOptions({
       onSuccess: ({ id }) => {
-        setError(null);
-        router.push(`/roast/${id}`);
+        setError(null)
+        router.push(`/roast/${id}`)
       },
       onError: () => {
-        setError("Something went wrong. Please try again.");
+        setError("Something went wrong. Please try again.")
       },
     }),
-  );
+  )
 
   return (
     <>
@@ -79,7 +79,7 @@ export function HomeCodeSection() {
                   code,
                   language: toSubmissionLanguage(lang),
                   roast_mode: roastMode,
-                });
+                })
               },
               0,
             )
@@ -94,5 +94,5 @@ export function HomeCodeSection() {
         </p>
       )}
     </>
-  );
+  )
 }

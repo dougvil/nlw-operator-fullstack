@@ -1,11 +1,11 @@
-import { GoogleGenAI, Type } from "@google/genai";
-import { z } from "zod";
+import { GoogleGenAI, Type } from "@google/genai"
+import { z } from "zod"
 
 type AnalyzeInput = {
-  code: string;
-  language: string;
-  roast_mode: boolean;
-};
+  code: string
+  language: string
+  roast_mode: boolean
+}
 
 const AnalysisResultSchema = z.object({
   score: z.number().min(0).max(10),
@@ -29,22 +29,22 @@ const AnalysisResultSchema = z.object({
     original_code: z.string(),
     improved_code: z.string(),
   }),
-});
+})
 
-export type AnalysisResult = z.infer<typeof AnalysisResultSchema>;
+export type AnalysisResult = z.infer<typeof AnalysisResultSchema>
 
 if (!process.env.GEMINI_API_KEY) {
-  throw new Error("GEMINI_API_KEY environment variable is not set");
+  throw new Error("GEMINI_API_KEY environment variable is not set")
 }
 
-const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
+const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY })
 
 export async function analyzeCode(
   input: AnalyzeInput,
 ): Promise<AnalysisResult> {
   const systemInstruction = input.roast_mode
     ? "You are an extremely sarcastic and impatient senior software engineer, traumatized by years of maintaining legacy code. Analyze the code with comic brutality, as if it were the worst code you've ever seen in your life — even if it's reasonable."
-    : "You are a senior software engineer doing a code review. Analyze the provided code in a technical and objective way.";
+    : "You are a senior software engineer doing a code review. Analyze the provided code in a technical and objective way."
 
   const response = await ai.models.generateContent({
     model: "gemini-2.5-flash",
@@ -105,17 +105,17 @@ export async function analyzeCode(
         ],
       },
     ],
-  });
+  })
 
-  const text = response.text;
+  const text = response.text
   if (!text) {
-    throw new Error("Gemini returned an empty response");
+    throw new Error("Gemini returned an empty response")
   }
 
   try {
-    const raw: unknown = JSON.parse(text);
-    return AnalysisResultSchema.parse(raw);
+    const raw: unknown = JSON.parse(text)
+    return AnalysisResultSchema.parse(raw)
   } catch {
-    throw new Error("Failed to parse Gemini response");
+    throw new Error("Failed to parse Gemini response")
   }
 }

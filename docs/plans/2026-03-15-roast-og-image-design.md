@@ -57,18 +57,18 @@ Three parts:
 
 ### Color tokens (dark theme)
 
-| Element | Color |
-|---|---|
-| Background | `#111111` |
-| Branding `devroast` | `#ff8400` |
-| Score number | `#ffffff` |
-| Verdict: critical/catastrophic/needs_serious_help | `#ef4444` |
-| Verdict: warning/needs_improvement/acceptable | `#f59e0b` |
-| Verdict: good/clean_code | `#10b981` |
-| Language + line count | `#666666` |
-| Roast text snippet | `#aaaaaa` |
-| ScoreRing track | `#2e2e2e` |
-| ScoreRing arc gradient | `#10b981` → `#f59e0b` |
+| Element                                           | Color                 |
+| ------------------------------------------------- | --------------------- |
+| Background                                        | `#111111`             |
+| Branding `devroast`                               | `#ff8400`             |
+| Score number                                      | `#ffffff`             |
+| Verdict: critical/catastrophic/needs_serious_help | `#ef4444`             |
+| Verdict: warning/needs_improvement/acceptable     | `#f59e0b`             |
+| Verdict: good/clean_code                          | `#10b981`             |
+| Language + line count                             | `#666666`             |
+| Roast text snippet                                | `#aaaaaa`             |
+| ScoreRing track                                   | `#2e2e2e`             |
+| ScoreRing arc gradient                            | `#10b981` → `#f59e0b` |
 
 ---
 
@@ -100,12 +100,12 @@ GET /api/og/[id]
 
 ## Edge Cases
 
-| Scenario | Behavior |
-|---|---|
-| `id` not a valid UUID | Return `new Response("Bad Request", { status: 400 })` |
-| Submission not found | Return `new Response("Not Found", { status: 404 })` |
+| Scenario                      | Behavior                                               |
+| ----------------------------- | ------------------------------------------------------ |
+| `id` not a valid UUID         | Return `new Response("Bad Request", { status: 400 })`  |
+| Submission not found          | Return `new Response("Not Found", { status: 404 })`    |
 | Submission still `processing` | Return image with branding only + "processing..." text |
-| `roast_text` too long | Truncate to 120 chars + `"…"` before passing to JSX |
+| `roast_text` too long         | Truncate to 120 chars + `"…"` before passing to JSX    |
 
 ---
 
@@ -113,16 +113,16 @@ GET /api/og/[id]
 
 ```ts
 export async function generateMetadata({ params }) {
-  const { id } = await params
+  const { id } = await params;
   // graceful fallback if not found
-  const { submission } = await caller.submissions.getById({ id })
+  const { submission } = await caller.submissions.getById({ id });
   return {
     title: `score ${submission.score}/10 | devroast`,
     description: submission.roast_text.slice(0, 160),
     openGraph: {
       images: [{ url: `/api/og/${id}`, width: 1200, height: 630 }],
     },
-  }
+  };
 }
 ```
 
@@ -130,12 +130,12 @@ export async function generateMetadata({ params }) {
 
 ## Files Changed
 
-| File | Change |
-|---|---|
-| `next.config.ts` | Add `serverExternalPackages: ["@takumi-rs/core"]` |
-| `src/app/roast/[id]/page.tsx` | Replace static `metadata` with `generateMetadata` |
+| File                            | Change                                                |
+| ------------------------------- | ----------------------------------------------------- |
+| `next.config.ts`                | Add `serverExternalPackages: ["@takumi-rs/core"]`     |
+| `src/app/roast/[id]/page.tsx`   | Replace static `metadata` with `generateMetadata`     |
 | `src/app/api/og/[id]/route.tsx` | **New** — OG image handler + `RoastOgImage` component |
-| `package.json` | Add `@takumi-rs/image-response` dependency |
+| `package.json`                  | Add `@takumi-rs/image-response` dependency            |
 
 ---
 

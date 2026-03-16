@@ -1,29 +1,29 @@
-import { TRPCError } from "@trpc/server";
-import type { Metadata } from "next";
-import { notFound } from "next/navigation";
-import { z } from "zod";
-import { CodeBlock } from "@/components/ui/code-block";
-import { DiffBlock, DiffLine } from "@/components/ui/diff-line";
-import { Navbar } from "@/components/ui/navbar";
-import { ScoreRing } from "@/components/ui/score-ring";
-import type { issueSeverityEnum } from "@/db/schema/issues";
-import type { verdictEnum } from "@/db/schema/submissions";
-import { caller } from "@/trpc/server";
-import { RoastProcessing } from "./_components/roast-processing";
+import { TRPCError } from "@trpc/server"
+import type { Metadata } from "next"
+import { notFound } from "next/navigation"
+import { z } from "zod"
+import { CodeBlock } from "@/components/ui/code-block"
+import { DiffBlock, DiffLine } from "@/components/ui/diff-line"
+import { Navbar } from "@/components/ui/navbar"
+import { ScoreRing } from "@/components/ui/score-ring"
+import type { issueSeverityEnum } from "@/db/schema/issues"
+import type { verdictEnum } from "@/db/schema/submissions"
+import { caller } from "@/trpc/server"
+import { RoastProcessing } from "./_components/roast-processing"
 
 export async function generateMetadata({
   params,
 }: {
-  params: Promise<{ id: string }>;
+  params: Promise<{ id: string }>
 }): Promise<Metadata> {
-  const { id } = await params;
+  const { id } = await params
 
   if (!z.string().uuid().safeParse(id).success) {
-    return { title: "roast results | devroast" };
+    return { title: "roast results | devroast" }
   }
 
   try {
-    const { submission } = await caller.submissions.getById({ id });
+    const { submission } = await caller.submissions.getById({ id })
     return {
       title: `score ${parseFloat(submission.score)}/10 | devroast`,
       description: submission.roast_text
@@ -32,29 +32,29 @@ export async function generateMetadata({
       openGraph: {
         images: [{ url: `/api/og/${id}`, width: 1200, height: 630 }],
       },
-    };
+    }
   } catch {
     return {
       title: "roast results | devroast",
       description: "Your code has been roasted.",
-    };
+    }
   }
 }
 
-type Severity = (typeof issueSeverityEnum.enumValues)[number];
-type Verdict = (typeof verdictEnum.enumValues)[number];
+type Severity = (typeof issueSeverityEnum.enumValues)[number]
+type Verdict = (typeof verdictEnum.enumValues)[number]
 
 const SEVERITY_STYLES: Record<Severity, string> = {
   critical: "text-accent-red",
   warning: "text-accent-amber",
   good: "text-accent-green",
-};
+}
 
 const SEVERITY_DOT_STYLES: Record<Severity, string> = {
   critical: "bg-accent-red",
   warning: "bg-accent-amber",
   good: "bg-accent-green",
-};
+}
 
 const VERDICT_STYLES: Record<Verdict, { dot: string; text: string }> = {
   catastrophic: { dot: "bg-accent-red", text: "text-accent-red" },
@@ -62,26 +62,26 @@ const VERDICT_STYLES: Record<Verdict, { dot: string; text: string }> = {
   needs_improvement: { dot: "bg-accent-amber", text: "text-accent-amber" },
   acceptable: { dot: "bg-accent-amber", text: "text-accent-amber" },
   clean_code: { dot: "bg-accent-green", text: "text-accent-green" },
-};
+}
 
 export default async function RoastResultsPage({
   params,
 }: {
-  params: Promise<{ id: string }>;
+  params: Promise<{ id: string }>
 }) {
-  const { id } = await params;
+  const { id } = await params
 
   if (!z.string().uuid().safeParse(id).success) {
-    notFound();
+    notFound()
   }
 
   try {
     const { submission, issues, diff } = await caller.submissions.getById({
       id,
-    });
+    })
 
     if (submission.status === "processing") {
-      return <RoastProcessing id={id} />;
+      return <RoastProcessing id={id} />
     }
 
     if (submission.status === "error") {
@@ -92,11 +92,11 @@ export default async function RoastResultsPage({
             <p>Something went wrong. Please try again.</p>
           </main>
         </div>
-      );
+      )
     }
 
-    const verdictStyle = VERDICT_STYLES[submission.verdict];
-    const score = parseFloat(submission.score);
+    const verdictStyle = VERDICT_STYLES[submission.verdict]
+    const score = parseFloat(submission.score)
 
     return (
       <div className="min-h-screen bg-bg-page text-foreground">
@@ -220,11 +220,11 @@ export default async function RoastResultsPage({
           )}
         </main>
       </div>
-    );
+    )
   } catch (error) {
     if (error instanceof TRPCError && error.code === "NOT_FOUND") {
-      notFound();
+      notFound()
     }
-    throw error;
+    throw error
   }
 }

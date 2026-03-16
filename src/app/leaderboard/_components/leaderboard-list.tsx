@@ -1,28 +1,28 @@
-"use client";
+"use client"
 
-import { useSuspenseQuery } from "@tanstack/react-query";
-import Link from "next/link";
-import { useState } from "react";
-import { useTRPC } from "@/trpc/client";
+import { useSuspenseQuery } from "@tanstack/react-query"
+import Link from "next/link"
+import { useState } from "react"
+import { useTRPC } from "@/trpc/client"
 
-const PREVIEW_LINES = 5;
-const CLAMP_HEIGHT = "max-h-[138px]";
+const PREVIEW_LINES = 5
+const CLAMP_HEIGHT = "max-h-[138px]"
 
 function getScoreColor(score: number): string {
-  if (score >= 7) return "text-accent-green";
-  if (score >= 4) return "text-accent-amber";
-  return "text-accent-red";
+  if (score >= 7) return "text-accent-green"
+  if (score >= 4) return "text-accent-amber"
+  return "text-accent-red"
 }
 
 function CollapsibleCode({
   html,
   lineCount,
 }: {
-  html: string;
-  lineCount: number;
+  html: string
+  lineCount: number
 }) {
-  const [expanded, setExpanded] = useState(false);
-  const needsCollapse = lineCount > PREVIEW_LINES;
+  const [expanded, setExpanded] = useState(false)
+  const needsCollapse = lineCount > PREVIEW_LINES
 
   return (
     <div className="border-t border-border">
@@ -67,14 +67,14 @@ function CollapsibleCode({
         </button>
       )}
     </div>
-  );
+  )
 }
 
 export function LeaderboardList() {
-  const trpc = useTRPC();
+  const trpc = useTRPC()
   const { data } = useSuspenseQuery(
     trpc.leaderboard.getFullLeaderboard.queryOptions(),
-  );
+  )
 
   return (
     <div className="flex flex-col gap-5">
@@ -122,5 +122,5 @@ export function LeaderboardList() {
         </div>
       ))}
     </div>
-  );
+  )
 }

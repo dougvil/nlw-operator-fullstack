@@ -1,10 +1,10 @@
-import { TRPCError } from "@trpc/server";
-import { asc, eq } from "drizzle-orm";
-import { z } from "zod";
-import { diffs } from "@/db/schema/diffs";
-import { issues } from "@/db/schema/issues";
-import { languageEnum, submissions } from "@/db/schema/submissions";
-import { publicProcedure, router } from "../init";
+import { TRPCError } from "@trpc/server"
+import { asc, eq } from "drizzle-orm"
+import { z } from "zod"
+import { diffs } from "@/db/schema/diffs"
+import { issues } from "@/db/schema/issues"
+import { languageEnum, submissions } from "@/db/schema/submissions"
+import { publicProcedure, router } from "../init"
 
 export const submissionsRouter = router({
   create: publicProcedure
@@ -16,7 +16,7 @@ export const submissionsRouter = router({
       }),
     )
     .mutation(async ({ ctx, input }) => {
-      const line_count = input.code.trim().split("\n").length;
+      const line_count = input.code.trim().split("\n").length
       const [inserted] = await ctx.db
         .insert(submissions)
         .values({
@@ -29,13 +29,13 @@ export const submissionsRouter = router({
           verdict: "acceptable",
           roast_text: "",
         })
-        .returning({ id: submissions.id });
+        .returning({ id: submissions.id })
       if (!inserted)
         throw new TRPCError({
           code: "INTERNAL_SERVER_ERROR",
           message: "Failed to create submission",
-        });
-      return { id: inserted.id };
+        })
+      return { id: inserted.id }
     }),
 
   getById: publicProcedure
@@ -43,12 +43,12 @@ export const submissionsRouter = router({
     .query(async ({ ctx, input }) => {
       const submission = await ctx.db.query.submissions.findFirst({
         where: eq(submissions.id, input.id),
-      });
+      })
       if (!submission) {
         throw new TRPCError({
           code: "NOT_FOUND",
           message: "Submission not found",
-        });
+        })
       }
       const [issuesList, diff] = await Promise.all([
         ctx.db
@@ -57,7 +57,7 @@ export const submissionsRouter = router({
           .where(eq(issues.submission_id, input.id))
           .orderBy(asc(issues.display_order)),
         ctx.db.select().from(diffs).where(eq(diffs.submission_id, input.id)),
-      ]);
-      return { submission, issues: issuesList, diff: diff[0] ?? null };
+      ])
+      return { submission, issues: issuesList, diff: diff[0] ?? null }
     }),
-});
+})
