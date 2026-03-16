@@ -6,8 +6,10 @@ import { caller } from "@/trpc/server"
 const uuidSchema = z.string().uuid()
 
 const verdictColor = (verdict: string) => {
-  if (verdict === "catastrophic" || verdict === "needs_serious_help") return "#ef4444"
-  if (verdict === "needs_improvement" || verdict === "acceptable") return "#f59e0b"
+  if (verdict === "catastrophic" || verdict === "needs_serious_help")
+    return "#ef4444"
+  if (verdict === "needs_improvement" || verdict === "acceptable")
+    return "#f59e0b"
   return "#10b981"
 }
 
@@ -39,7 +41,10 @@ function RoastOgImage({
       style={{ background: "#111111", fontFamily: "monospace" }}
     >
       {/* Branding */}
-      <div tw="text-5xl font-bold mb-8" style={{ color: "#ff8400", letterSpacing: "-1px" }}>
+      <div
+        tw="text-5xl font-bold mb-8"
+        style={{ color: "#ff8400", letterSpacing: "-1px" }}
+      >
         devroast
       </div>
 
@@ -50,15 +55,25 @@ function RoastOgImage({
       ) : (
         <>
           {/* ScoreRing */}
-          <div tw="relative flex items-center justify-center mb-6" style={{ width: 160, height: 160 }}>
+          <div
+            tw="relative flex items-center justify-center mb-6"
+            style={{ width: 160, height: 160 }}
+          >
             <svg
               viewBox="0 0 160 160"
               width={160}
               height={160}
               style={{ position: "absolute", top: 0, left: 0 }}
             >
+              <title>Score ring</title>
               <defs>
-                <linearGradient id="og-gradient" x1="0%" y1="0%" x2="100%" y2="0%">
+                <linearGradient
+                  id="og-gradient"
+                  x1="0%"
+                  y1="0%"
+                  x2="100%"
+                  y2="0%"
+                >
                   <stop offset="0%" stopColor="#10b981" />
                   <stop offset="100%" stopColor="#f59e0b" />
                 </linearGradient>
@@ -90,8 +105,12 @@ function RoastOgImage({
               tw="absolute flex items-center justify-center gap-1"
               style={{ top: 0, left: 0, width: 160, height: 160 }}
             >
-              <span style={{ color: "#ffffff", fontSize: 40, fontWeight: 700 }}>{score.toFixed(1)}</span>
-              <span style={{ color: "#666666", fontSize: 24, fontWeight: 400 }}>/10</span>
+              <span style={{ color: "#ffffff", fontSize: 40, fontWeight: 700 }}>
+                {score.toFixed(1)}
+              </span>
+              <span style={{ color: "#666666", fontSize: 24, fontWeight: 400 }}>
+                /10
+              </span>
             </div>
           </div>
 
@@ -105,7 +124,10 @@ function RoastOgImage({
                 background: verdictColor(verdict),
               }}
             />
-            <div tw="text-xl capitalize" style={{ color: verdictColor(verdict) }}>
+            <div
+              tw="text-xl capitalize"
+              style={{ color: verdictColor(verdict) }}
+            >
               {verdictLabel(verdict)}
             </div>
           </div>
@@ -155,7 +177,8 @@ export async function GET(
   const processing = submission.status !== "done"
   const score = parseFloat(submission.score)
   const rawRoast = submission.roast_text
-  const roastSnippet = rawRoast.length > 120 ? rawRoast.slice(0, 120) + "…" : rawRoast
+  const roastSnippet =
+    rawRoast.length > 120 ? `${rawRoast.slice(0, 120)}…` : rawRoast
 
   return new ImageResponse(
     <RoastOgImage
