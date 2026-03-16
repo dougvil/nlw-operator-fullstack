@@ -14,30 +14,32 @@ import { RoastProcessing } from "./_components/roast-processing";
 export async function generateMetadata({
   params,
 }: {
-  params: Promise<{ id: string }>
+  params: Promise<{ id: string }>;
 }): Promise<Metadata> {
-  const { id } = await params
+  const { id } = await params;
 
   if (!z.string().uuid().safeParse(id).success) {
-    return { title: "roast results | devroast" }
+    return { title: "roast results | devroast" };
   }
 
   try {
-    const { submission } = await caller.submissions.getById({ id })
+    const { submission } = await caller.submissions.getById({ id });
     return {
-      title: `score ${submission.score}/10 | devroast`,
-      description: submission.roast_text.slice(0, 160),
+      title: `score ${parseFloat(submission.score)}/10 | devroast`,
+      description: submission.roast_text
+        ? submission.roast_text.slice(0, 160)
+        : "Your code has been roasted.",
       openGraph: {
         images: [{ url: `/api/og/${id}`, width: 1200, height: 630 }],
       },
-    }
+    };
   } catch {
     return {
       title: "roast results | devroast",
       description: "Your code has been roasted.",
-    }
+    };
   }
-};
+}
 
 type Severity = (typeof issueSeverityEnum.enumValues)[number];
 type Verdict = (typeof verdictEnum.enumValues)[number];
